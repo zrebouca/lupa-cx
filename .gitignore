@@ -37,7 +37,6 @@ Banner_LinkedIn_*
 qa_robo/
 qa_robo_exe.py
 roteiros/
-build_exe.ps1
 dist/
 exemplos_de_relatorio/
 tests/test_basico.py
