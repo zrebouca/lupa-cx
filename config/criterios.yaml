@@ -1,0 +1,103 @@
+# ------------------------------------------------------------------
+# Critérios de qualidade usados pelo Lupa CX
+# ------------------------------------------------------------------
+# Cada critério tem:
+#   id          -> nome curto, sem espaço (usado no código e nos relatórios)
+#   nome        -> nome que aparece no relatório
+#   peso        -> quanto o critério vale na nota geral (os pesos são normalizados)
+#   tipo        -> "ia" (a IA avalia lendo a conversa) ou "metrica" (o código calcula)
+#   descricao   -> o que é avaliado
+#   escala      -> o que significa cada nota (1 a 5). A IA usa isso como régua.
+#
+# Quer adaptar para a sua operação? Edite este arquivo. Não precisa mexer no código.
+# ------------------------------------------------------------------
+
+empresa_ficticia: "Moda Brisa (loja online fictícia)"
+
+criterios:
+  - id: empatia
+    nome: Empatia
+    peso: 2
+    tipo: ia
+    descricao: >
+      O atendente reconhece o sentimento e a situação do cliente, usa o nome dele
+      e mostra que se importa com o problema, sem frases prontas vazias.
+    escala:
+      1: Ignora ou minimiza o sentimento do cliente.
+      3: Usa frases de empatia genéricas, sem personalizar.
+      5: Reconhece o impacto real para o cliente e personaliza a resposta.
+
+  - id: clareza
+    nome: Clareza
+    peso: 2
+    tipo: ia
+    descricao: >
+      As mensagens são fáceis de entender, sem jargão interno, com próximos passos
+      e prazos explícitos.
+    escala:
+      1: Confuso, usa termos internos, cliente não sabe o que vai acontecer.
+      3: Entendível, mas faltam prazo ou próximo passo.
+      5: Direto, organizado, com o que acontece, quando e o que o cliente precisa fazer.
+
+  - id: resolucao
+    nome: Resolução no 1º contato
+    peso: 3
+    tipo: ia
+    descricao: >
+      O problema foi resolvido (ou encaminhado com dono e prazo) neste contato,
+      sem o cliente precisar voltar.
+    escala:
+      1: Nada resolvido; o cliente vai precisar entrar em contato de novo.
+      3: Parcialmente resolvido ou encaminhado sem prazo claro.
+      5: Resolvido de ponta a ponta, com confirmação do cliente.
+
+  - id: procedimento
+    nome: Cumprimento de procedimento
+    peso: 2
+    tipo: ia
+    descricao: >
+      Segue o procedimento da Moda Brisa: confirma a identidade pelo número do pedido
+      e e-mail antes de mexer no pedido, oferece as opções da política de trocas
+      (troca, vale-compra ou reembolso) e registra o protocolo para o cliente.
+    escala:
+      1: Pula etapas obrigatórias (por exemplo, altera pedido sem confirmar identidade).
+      3: Segue a maior parte, mas esquece uma etapa (por exemplo, não informa protocolo).
+      5: Segue todas as etapas na ordem certa.
+
+  - id: tom
+    nome: Tom e cordialidade
+    peso: 1
+    tipo: ia
+    descricao: >
+      Linguagem cordial e adequada à marca: próxima, respeitosa, sem ironia,
+      sem culpar o cliente e sem excesso de formalidade.
+    escala:
+      1: Ríspido, irônico ou culpa o cliente.
+      3: Neutro, correto, mas frio ou robótico.
+      5: Cordial, humano e alinhado ao tom da marca.
+
+  - id: tempo
+    nome: Tempo de resposta
+    peso: 1
+    tipo: metrica
+    descricao: >
+      Tempo até a primeira resposta do atendente. Calculado pelo código a partir
+      dos horários das mensagens (não usa IA).
+    # Metas de primeira resposta, em minutos, por canal.
+    # Nota 5 = dentro da meta. Cada "faixa" acima da meta tira 1 ponto.
+    metas_minutos:
+      chat: 2
+      email: 240
+
+# Categorias usadas para agrupar os pontos de atrito e montar o ranking de ofensores.
+categorias_de_atrito:
+  - falta de empatia
+  - informação incompleta ou errada
+  - sem prazo ou próximo passo
+  - linguagem confusa ou jargão
+  - procedimento não seguido
+  - cliente teve que repetir informação
+  - demora na resposta
+  - tom inadequado
+  - problema não resolvido
+  - outro

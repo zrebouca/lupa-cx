@@ -1,0 +1,48 @@
+# Segredos
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Relatórios gerados localmente (o exemplo em exemplos/ fica no Git)
+saida/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Rascunho pessoal (não publicar)
+rascunho_post_linkedin.md
+
+# ------------------------------------------------------------------
+# Segurança extra: documentos pessoais nunca entram no repositório
+# ------------------------------------------------------------------
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.xls
+# Markdown: só os do projeto entram
+*.md
+!README.md
+!README.en.md
+# Arquivos pessoais conhecidos
+Mateus_Reboucas_*
+Candidaturas_*
+Banner_LinkedIn_*
+# Restos do projeto QA Robô (outro repositório)
+qa_robo/
+qa_robo_exe.py
+roteiros/
+build_exe.ps1
+dist/
+exemplos_de_relatorio/
+tests/test_basico.py
+
+# Saídas do PyInstaller
+build/
+dist/
+*.spec

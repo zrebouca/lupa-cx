@@ -1,0 +1,662 @@
+{
+  "observacao": "Resultados de exemplo usados pelo modo --demo. Foram escritos para demonstrar o formato que o agente gera; não vêm de uma chamada à API. Todas as conversas e pessoas são fictícias.",
+  "auditorias": {
+    "C001": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 5,
+          "justificativa": "Usa o nome da cliente e conecta a preocupação ao casamento, mostrando que entendeu o impacto real do atraso.",
+          "evidencia": "Entendo a preocupação, ainda mais com o casamento chegando."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 5,
+          "justificativa": "Explica a causa, o que foi feito, o prazo exato e o que acontece se o prazo falhar.",
+          "evidencia": "ele sai hoje, com entrega garantida até quinta-feira (06/11)"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "Abriu prioridade com a transportadora e a cliente confirmou que o prazo resolve o problema.",
+          "evidencia": "Ufa, chega antes do sábado então. Obrigada!"
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 5,
+          "justificativa": "Confirmou o e-mail antes de consultar o pedido e informou o protocolo.",
+          "evidencia": "pode me confirmar o e-mail do pedido 48213?"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 5,
+          "justificativa": "Cordial e próxima, fechando a conversa de forma pessoal.",
+          "evidencia": "Boa festa no sábado!"
+        }
+      ],
+      "pontos_de_atrito": [],
+      "resposta_sugerida": {
+        "mensagem_original": "Chega sim! Qualquer coisa é só responder por aqui. Boa festa no sábado!",
+        "versao_melhorada": "Chega sim! Amanhã cedo te mando aqui o código de rastreio atualizado para você acompanhar. Qualquer coisa é só responder por aqui. Boa festa no sábado!",
+        "por_que": "A conversa já é nota 5; o ajuste só antecipa a próxima dúvida da cliente (acompanhar a entrega)."
+      },
+      "resumo": "Atraso de entrega resolvido com prioridade na transportadora, prazo claro e protocolo. Atendimento exemplar, com empatia personalizada."
+    },
+    "C002": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 1,
+          "justificativa": "Não cumprimenta, não usa o nome e não reconhece o incômodo do cliente com a peça que não serviu.",
+          "evidencia": "Ok. Troca feita para o tamanho 42."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 2,
+          "justificativa": "Não explica quando nem como a retirada acontece; o cliente precisou perguntar duas vezes.",
+          "evidencia": "O motoboy retira. Mais alguma coisa?"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 3,
+          "justificativa": "A troca saiu, mas com tamanho errado no início e sem combinar a coleta de forma clara.",
+          "evidencia": "Corrigido para 44."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 1,
+          "justificativa": "Alterou o pedido sem confirmar identidade, não ofereceu as opções da política e não informou protocolo.",
+          "evidencia": "Troca feita para o tamanho 42."
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 2,
+          "justificativa": "Respostas curtas e frias, que soam impacientes.",
+          "evidencia": "Na entrega da nova."
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "procedimento não seguido",
+          "descricao": "Troca registrada sem confirmar identidade e sem oferecer troca, vale-compra ou reembolso."
+        },
+        {
+          "categoria": "informação incompleta ou errada",
+          "descricao": "O tamanho 42 foi escolhido sem perguntar ao cliente."
+        },
+        {
+          "categoria": "sem prazo ou próximo passo",
+          "descricao": "O cliente teve que perguntar como e quando a peça seria retirada."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Ok. Troca feita para o tamanho 42. Chega em 7 dias úteis.",
+        "versao_melhorada": "Boa tarde! Que pena que a calça não serviu, vamos resolver. Para eu acessar o pedido 51877, me confirma o e-mail da compra? Depois disso você escolhe: troca por outro tamanho, vale-compra ou reembolso. Se for troca, qual tamanho você prefere?",
+        "por_que": "Confirma a identidade, oferece as opções da política e pergunta o tamanho em vez de supor."
+      },
+      "resumo": "Troca resolvida no fim, mas com erro de tamanho, sem confirmar identidade e com respostas secas que obrigaram o cliente a puxar cada informação."
+    },
+    "C003": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 4,
+          "justificativa": "Reconhece o incômodo da cobrança em dobro de forma pessoal.",
+          "evidencia": "imagino como é chato ver uma cobrança em dobro na fatura"
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 2,
+          "justificativa": "Não informa prazo nem o que o cliente deve esperar em seguida.",
+          "evidencia": "em breve teremos um retorno"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 2,
+          "justificativa": "Apenas encaminhou o caso, sem dono nem prazo; o cliente provavelmente vai precisar voltar.",
+          "evidencia": "Já encaminhei para o setor financeiro verificar a situação"
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 2,
+          "justificativa": "Não confirmou os dados do pedido e não informou protocolo.",
+          "evidencia": "Já encaminhei para o setor financeiro"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 5,
+          "justificativa": "Tom cordial e acolhedor, alinhado à marca.",
+          "evidencia": "Conte com a gente!"
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "sem prazo ou próximo passo",
+          "descricao": "Estorno encaminhado sem prazo para o cliente."
+        },
+        {
+          "categoria": "problema não resolvido",
+          "descricao": "A cobrança em dobro continua sem solução neste contato."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Já encaminhei para o setor financeiro verificar a situação e em breve teremos um retorno. Conte com a gente!",
+        "versao_melhorada": "Confirmei que o pedido 50122 foi cobrado duas vezes e já pedi ao financeiro o estorno de R$ 189,90 (protocolo 2026110305). O valor volta em até duas faturas, conforme o prazo da operadora do cartão. Se até lá não aparecer, é só responder este e-mail que eu acompanho pessoalmente.",
+        "por_que": "Troca o 'em breve' por valor, prazo, protocolo e um responsável pelo caso."
+      },
+      "resumo": "Resposta acolhedora, mas a cobrança duplicada foi apenas encaminhada, sem prazo nem protocolo."
+    },
+    "C004": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 3,
+          "justificativa": "Cordial e pede desculpas pela demora, mas sem personalizar.",
+          "evidencia": "Desculpe a demora."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 5,
+          "justificativa": "Explica a regra do cupom de forma direta e confirma o valor final.",
+          "evidencia": "O cupom BRISA10 vale para compras acima de R$ 150."
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "Encontrou uma alternativa e aplicou o desconto na hora.",
+          "evidencia": "Prontinho, apliquei: o total foi para R$ 132,05."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 4,
+          "justificativa": "Dúvida sem pedido, então a confirmação de identidade não se aplica; pediu autorização antes de mexer no carrinho, mas não registrou protocolo.",
+          "evidencia": "Quer que eu confira se ele aplica no seu carrinho?"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 4,
+          "justificativa": "Tom positivo e proativo ao apresentar a alternativa.",
+          "evidencia": "Mas tenho uma alternativa"
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "demora na resposta",
+          "descricao": "A primeira resposta levou 4,5 minutos, acima da meta do chat."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Olá! Desculpe a demora. O cupom BRISA10 vale para compras acima de R$ 150. Seu carrinho está em quanto?",
+        "versao_melhorada": "Olá! Desculpe a demora, já estou com você. O BRISA10 vale para compras a partir de R$ 150. Se o seu carrinho estiver abaixo disso, tenho outro cupom que funciona sem valor mínimo. Quer que eu confira para você?",
+        "por_que": "Já traz a solução junto com a regra, economizando uma troca de mensagens."
+      },
+      "resumo": "Dúvida de cupom resolvida com alternativa proativa. Ponto de atenção: primeira resposta acima da meta."
+    },
+    "C005": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 5,
+          "justificativa": "Reconhece a frustração e assume a resolução junto com a cliente.",
+          "evidencia": "Poxa, que chato receber assim, ainda mais esperando pela peça."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 5,
+          "justificativa": "Diz o que acontece, quando e o que a cliente precisa fazer.",
+          "evidencia": "A coleta da blusa com defeito será no mesmo dia da entrega, é só deixá-la separada."
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "Troca concluída no primeiro contato, com prazo de entrega e coleta.",
+          "evidencia": "Feito! A peça nova sai amanhã e chega em até 3 dias úteis."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 5,
+          "justificativa": "Confirmou o e-mail, ofereceu as três opções da política e informou o protocolo.",
+          "evidencia": "você pode escolher: 1) troca por uma peça nova igual, 2) vale-compra no valor de R$ 89,90 ou 3) reembolso"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 5,
+          "justificativa": "Humano e cordial do início ao fim.",
+          "evidencia": "Obrigada pela paciência, Carla!"
+        }
+      ],
+      "pontos_de_atrito": [],
+      "resposta_sugerida": {
+        "mensagem_original": "Feito! A peça nova sai amanhã e chega em até 3 dias úteis.",
+        "versao_melhorada": "Feito! A peça nova sai amanhã e chega em até 3 dias úteis. Assim que ela for postada, te mando o código de rastreio por e-mail.",
+        "por_que": "A conversa já é nota 5; o ajuste dá à cliente um jeito de acompanhar a entrega sem precisar perguntar."
+      },
+      "resumo": "Produto com defeito resolvido no primeiro contato, seguindo a política de trocas completa. Referência de boas práticas."
+    },
+    "C006": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 1,
+          "justificativa": "Ignora que é a terceira tentativa do cliente e não usa o nome dele.",
+          "evidencia": "Prezado cliente, o reembolso segue o prazo padrão."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 1,
+          "justificativa": "Não diz qual é o prazo nem em que situação o reembolso está.",
+          "evidencia": "o reembolso segue o prazo padrão"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 1,
+          "justificativa": "Nada foi verificado ou resolvido; o cliente vai precisar escrever de novo.",
+          "evidencia": "Favor aguardar."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 1,
+          "justificativa": "Não consultou o pedido 49010, não confirmou dados e não informou protocolo.",
+          "evidencia": "Prezado cliente"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 2,
+          "justificativa": "Formal e frio, soa como descaso diante de um cliente que já insistiu três vezes.",
+          "evidencia": "Favor aguardar."
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "cliente teve que repetir informação",
+          "descricao": "O cliente já tinha perguntado duas vezes antes."
+        },
+        {
+          "categoria": "sem prazo ou próximo passo",
+          "descricao": "A resposta não informa o prazo nem o status do reembolso."
+        },
+        {
+          "categoria": "falta de empatia",
+          "descricao": "A insistência e a frustração do cliente foram ignoradas."
+        },
+        {
+          "categoria": "problema não resolvido",
+          "descricao": "O reembolso continua sem previsão."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Prezado cliente, o reembolso segue o prazo padrão. Favor aguardar.",
+        "versao_melhorada": "Olá, Rafael. Peço desculpas por você ter precisado escrever três vezes, isso não deveria acontecer. Já estou consultando o pedido 49010 e te respondo ainda hoje, até as 18h, com a situação exata do reembolso, o prazo de crédito e o número do protocolo.",
+        "por_que": "Reconhece a insistência, assume o caso e dá um prazo concreto para a resposta, sem prometer o que ainda não foi verificado."
+      },
+      "resumo": "Cliente na terceira tentativa recebeu resposta genérica, sem prazo e sem consulta ao pedido. Alto risco de reclamação em canais externos."
+    },
+    "C007": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 4,
+          "justificativa": "Acolhedor e simpático com a mudança da cliente.",
+          "evidencia": "Que legal, parabéns pela casa nova!"
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 1,
+          "justificativa": "Usa termos internos que a cliente não entende e não diz se a mudança é possível.",
+          "evidencia": "o pedido está com status ETQ-GERADA, aí a alteração tem que ir pro time de logística via chamado N2"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 2,
+          "justificativa": "Encaminhou para a logística sem prazo; a cliente segue sem saber se o endereço será alterado.",
+          "evidencia": "O pessoal da logística te responde."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 2,
+          "justificativa": "Não confirmou o e-mail do pedido e não passou o protocolo do chamado.",
+          "evidencia": "Vou abrir pra você, ok?"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 4,
+          "justificativa": "Tom leve e cordial, embora informal demais em alguns momentos.",
+          "evidencia": "Fica tranquila, vai dar tudo certo!"
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "cliente teve que repetir informação",
+          "descricao": "O atendente pediu o número do pedido que a cliente já tinha informado."
+        },
+        {
+          "categoria": "linguagem confusa ou jargão",
+          "descricao": "Termos internos (ETQ-GERADA, N2) deixaram a cliente confusa."
+        },
+        {
+          "categoria": "sem prazo ou próximo passo",
+          "descricao": "A cliente perguntou 'quando?' e recebeu 'assim que possível'."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Desculpa! Então, aqui no sistema o pedido está com status ETQ-GERADA, aí a alteração tem que ir pro time de logística via chamado N2. Vou abrir pra você, ok?",
+        "versao_melhorada": "Desculpa, você já tinha me passado! O pedido 53001 já está com a etiqueta de envio pronta, então quem muda o endereço é a nossa equipe de logística. Me confirma o e-mail da compra e o novo endereço completo? Já abro a solicitação, te passo o protocolo e o prazo de resposta da logística.",
+        "por_que": "Troca o jargão por linguagem simples, segue o procedimento e se compromete com protocolo e prazo."
+      },
+      "resumo": "Atendimento simpático, mas com jargão interno, pedido de informação repetida e sem prazo para a troca de endereço."
+    },
+    "C008": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 5,
+          "justificativa": "Pede desculpas e nomeia o sentimento da cliente de forma específica.",
+          "evidencia": "sei que é frustrante esperar por uma peça e receber outra"
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 5,
+          "justificativa": "E-mail bem estruturado: tamanho, estoque, prazo de entrega e coleta.",
+          "evidencia": "sai amanhã, com entrega em até 4 dias úteis"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "Troca concluída com entrega e coleta combinadas em uma única visita.",
+          "evidencia": "A transportadora retira a verde na mesma entrega."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 5,
+          "justificativa": "Pediu confirmação do e-mail antes de agir, ofereceu as opções da política e informou protocolo.",
+          "evidencia": "por favor me confirme o e-mail usado na compra respondendo esta mensagem"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 5,
+          "justificativa": "Cordial, humano e profissional.",
+          "evidencia": "Obrigada, Patrícia! Confirmado."
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "outro",
+          "descricao": "Erro de separação no estoque enviou a cor errada (causa fora do atendimento)."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Assim que confirmar, você pode escolher entre: receber a saia azul (se tiver no estoque do seu tamanho), um vale-compra ou o reembolso.",
+        "versao_melhorada": "Já conferi: a saia azul no seu tamanho está em estoque. Assim que você confirmar o e-mail, posso enviá-la ou, se preferir, gerar um vale-compra ou o reembolso.",
+        "por_que": "Checar o estoque antes evita uma rodada extra de e-mail."
+      },
+      "resumo": "Troca por envio errado conduzida com empatia, procedimento completo e prazo claro. Exemplo de e-mail bem estruturado."
+    },
+    "C009": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 2,
+          "justificativa": "Correto, mas sem cumprimento nem nenhuma personalização.",
+          "evidencia": "Me confirma o e-mail do pedido?"
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 4,
+          "justificativa": "Informa status, horário e código de rastreio de forma objetiva.",
+          "evidencia": "Chega hoje até as 20h. Código de rastreio: MB54120BR."
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "A dúvida foi respondida por completo e o cliente encerrou satisfeito.",
+          "evidencia": "Está em rota de entrega."
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 4,
+          "justificativa": "Confirmou a identidade antes de consultar; não informou protocolo.",
+          "evidencia": "Me confirma o e-mail do pedido?"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 3,
+          "justificativa": "Neutro e correto, mas robótico.",
+          "evidencia": "Está em rota de entrega."
+        }
+      ],
+      "pontos_de_atrito": [],
+      "resposta_sugerida": {
+        "mensagem_original": "Me confirma o e-mail do pedido?",
+        "versao_melhorada": "Oi! Já vou ver para você. Me confirma o e-mail do pedido 54120, por favor?",
+        "por_que": "Mesmo procedimento, com um cumprimento que deixa a conversa mais humana."
+      },
+      "resumo": "Consulta de rastreio rápida e correta, com procedimento seguido. Falta calor humano nas mensagens."
+    },
+    "C010": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 3,
+          "justificativa": "Tenta acolher, mas de forma genérica.",
+          "evidencia": "Que pena que você quer cancelar, mas entendo totalmente"
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 2,
+          "justificativa": "Não diz o que vai fazer, nem quando a cliente terá resposta.",
+          "evidencia": "Vou ver o que dá pra fazer e já te falo, tá bom?"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 1,
+          "justificativa": "O cancelamento, um pedido simples, não foi feito nem teve prazo.",
+          "evidencia": "Qualquer coisa estou por aqui!"
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 2,
+          "justificativa": "Não confirmou os dados do pedido nem informou protocolo ou prazo de estorno.",
+          "evidencia": "Oi, Fernanda!"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 3,
+          "justificativa": "Informal demais, e o comentário sobre economizar pode soar como julgamento.",
+          "evidencia": "todo mundo quer economizar!"
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "problema não resolvido",
+          "descricao": "O pedido de cancelamento não foi executado."
+        },
+        {
+          "categoria": "demora na resposta",
+          "descricao": "A primeira resposta levou 8,5 horas, acima da meta de 4 horas do e-mail."
+        },
+        {
+          "categoria": "sem prazo ou próximo passo",
+          "descricao": "A cliente não sabe quando terá retorno."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Vou ver o que dá pra fazer e já te falo, tá bom?",
+        "versao_melhorada": "Pode deixar, eu cuido do cancelamento do pedido 54500. Me responde com o e-mail usado na compra para eu confirmar. Se o pedido ainda não tiver sido enviado, o cancelamento sai no mesmo dia e te mando o protocolo e o prazo do estorno logo em seguida.",
+        "por_que": "Assume o caso, segue o procedimento e explica o que acontece depois."
+      },
+      "resumo": "Pedido simples de cancelamento ficou sem solução e sem prazo, com resposta tardia para o canal."
+    },
+    "C011": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 1,
+          "justificativa": "Diante de um cliente no quarto contato, responde com um lembrete de regra em vez de acolher.",
+          "evidencia": "Conforme já informado anteriormente, o prazo é de até 10 dias úteis após a coleta."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 4,
+          "justificativa": "Na segunda resposta, explica a causa, a ação e o prazo com clareza.",
+          "evidencia": "Já reprocessei agora e cai em até 2 dias úteis."
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 4,
+          "justificativa": "Encontrou e corrigiu o erro no estorno, mas só depois da insistência do cliente.",
+          "evidencia": "o reembolso ficou travado por um erro no estorno"
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 2,
+          "justificativa": "Reprocessou o reembolso sem confirmar a identidade do cliente; informou o protocolo.",
+          "evidencia": "Já reprocessei agora"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 1,
+          "justificativa": "Culpa o cliente por não ter lido o e-mail.",
+          "evidencia": "Se o senhor tivesse lido o e-mail, saberia."
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "tom inadequado",
+          "descricao": "A atendente culpou o cliente por não ter lido o e-mail."
+        },
+        {
+          "categoria": "cliente teve que repetir informação",
+          "descricao": "Era o quarto contato sobre o mesmo reembolso."
+        },
+        {
+          "categoria": "informação incompleta ou errada",
+          "descricao": "A primeira resposta repetiu o prazo padrão sem consultar o pedido, que já estava atrasado."
+        },
+        {
+          "categoria": "demora na resposta",
+          "descricao": "A primeira resposta levou 6 minutos, acima da meta do chat."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Boa noite. Conforme já informado anteriormente, o prazo é de até 10 dias úteis após a coleta. Se o senhor tivesse lido o e-mail, saberia.",
+        "versao_melhorada": "Boa noite! Você tem toda razão em estar chateado: são quatro contatos sem solução, e isso não deveria acontecer. Vou olhar o pedido 47888 agora e só encerro esta conversa com uma resposta concreta. Me confirma o e-mail da compra?",
+        "por_que": "Acolhe a frustração, assume o problema e confirma a identidade antes de mexer no reembolso."
+      },
+      "resumo": "Problema resolvido no fim, mas a primeira resposta culpou o cliente num contato já crítico. Tom sob pressão é o ponto de desenvolvimento."
+    },
+    "C012": {
+      "avaliacoes": [
+        {
+          "criterio_id": "empatia",
+          "nota": 5,
+          "justificativa": "Reconhece a espera e antecipa a insegurança da cliente sobre errar o tamanho.",
+          "evidencia": "E se não servir, a primeira troca é grátis."
+        },
+        {
+          "criterio_id": "clareza",
+          "nota": 5,
+          "justificativa": "Recomendação direta, com o motivo e onde conferir as medidas.",
+          "evidencia": "para quem usa 40 a gente costuma indicar o 42"
+        },
+        {
+          "criterio_id": "resolucao",
+          "nota": 5,
+          "justificativa": "A cliente decidiu a compra na mesma conversa.",
+          "evidencia": "Perfeito, vou de 42 então!"
+        },
+        {
+          "criterio_id": "procedimento",
+          "nota": 5,
+          "justificativa": "Dúvida de pré-venda: nenhuma etapa obrigatória se aplica, e indicou a tabela oficial de medidas.",
+          "evidencia": "Na página do produto tem a tabela com as medidas em centímetros"
+        },
+        {
+          "criterio_id": "tom",
+          "nota": 5,
+          "justificativa": "Leve, cordial e alinhado à marca.",
+          "evidencia": "Ótima escolha! Qualquer dúvida, estou aqui."
+        }
+      ],
+      "pontos_de_atrito": [
+        {
+          "categoria": "demora na resposta",
+          "descricao": "A primeira resposta levou 5 minutos, acima da meta de 2 minutos do chat (fila cheia)."
+        }
+      ],
+      "resposta_sugerida": {
+        "mensagem_original": "Ótima escolha! Qualquer dúvida, estou aqui.",
+        "versao_melhorada": "Ótima escolha! Se quiser, te mando o link do Brisa Midi já no 42 para finalizar mais rápido. Qualquer dúvida, estou aqui.",
+        "por_que": "A conversa já é nota 5; o ajuste reduz um passo até a compra."
+      },
+      "resumo": "Dúvida de tamanho respondida com precisão e segurança para a cliente comprar. Único ponto: tempo de primeira resposta num dia de fila cheia."
+    }
+  },
+  "coaching": {
+    "Bruna": {
+      "ponto_forte": "Referência do time: empatia personalizada, procedimento completo e resolução no primeiro contato em 100% das conversas auditadas.",
+      "objetivo": "Manter a nota geral acima de 95 e trazer a primeira resposta no chat para dentro da meta de 2 minutos em pelo menos 90% dos atendimentos nos próximos 30 dias.",
+      "realidade": "Nota geral média de 98,5. O único critério abaixo de 5 é tempo de resposta (média 4,3): na C012 a primeira resposta levou 5 minutos num dia de fila cheia.",
+      "opcoes": [
+        "Usar uma mensagem de saudação rápida ('Oi! Já estou com você') antes de pesquisar a resposta completa.",
+        "Revisar com a liderança a distribuição de chats nos horários de pico.",
+        "Compartilhar suas mensagens de C001 e C005 como exemplos na biblioteca de boas práticas do time."
+      ],
+      "proximos_passos": [
+        "Até sexta-feira: criar 3 saudações rápidas no atalho de mensagens prontas.",
+        "Nas próximas 2 semanas: acompanhar o tempo de primeira resposta no painel diário.",
+        "Até o fim do mês: apresentar em 10 minutos, na reunião do time, como conduz uma troca do início ao fim (caso C005)."
+      ]
+    },
+    "Caio": {
+      "ponto_forte": "Agilidade: respondeu dentro da meta em todas as conversas, e na C009 mostrou que conhece o procedimento de confirmação de identidade.",
+      "objetivo": "Sair de 1,3 para pelo menos 3,5 em empatia e de 2,0 para 4,0 em procedimento em 30 dias, mantendo o tempo de resposta dentro da meta.",
+      "realidade": "Nota geral média de 37,9. Empatia é o critério mais fraco (1,3): mensagens sem cumprimento nem nome ('Prezado cliente, o reembolso segue o prazo padrão. Favor aguardar.'). Na C002 alterou o pedido sem confirmar identidade e sem oferecer as opções da política.",
+      "opcoes": [
+        "Adotar uma estrutura fixa de 3 passos em toda resposta: acolher, resolver, confirmar o próximo passo.",
+        "Fazer escuta de 5 atendimentos nota 5 da Bruna para observar o tom e a ordem do procedimento.",
+        "Usar um checklist de procedimento (identidade, opções da política, protocolo) fixado ao lado da tela.",
+        "Reescrever, com apoio do líder, as respostas das conversas C002 e C006 usando a versão sugerida pelo relatório."
+      ],
+      "proximos_passos": [
+        "Esta semana: sessão de 30 minutos com o líder revisando C006 (cliente na terceira tentativa) e a resposta sugerida.",
+        "Até sexta-feira: aplicar o checklist de procedimento em todas as trocas e devoluções.",
+        "Em 15 dias: nova auditoria de 5 conversas focada em empatia e procedimento.",
+        "Em 30 dias: conversa de acompanhamento para comparar as notas com esta auditoria."
+      ]
+    },
+    "Diego": {
+      "ponto_forte": "Tom acolhedor e simpático (média 4,0 em tom e 3,7 em empatia): os clientes se sentem bem tratados.",
+      "objetivo": "Aumentar a resolução no primeiro contato de 0% para pelo menos 60% e a clareza de 1,7 para 4,0 nos próximos 45 dias.",
+      "realidade": "Nota geral média de 37,1. Nas 3 conversas o caso foi encaminhado sem prazo ('em breve teremos um retorno', 'Assim que possível, pode deixar!'). Na C007 usou termos internos (ETQ-GERADA, N2) e pediu de novo o número do pedido já informado.",
+      "opcoes": [
+        "Antes de responder, se perguntar: 'o cliente sabe o que vai acontecer, quando e qual é o protocolo?'.",
+        "Montar com a logística e o financeiro uma tabela de prazos reais para encaminhamentos, para nunca usar 'em breve'.",
+        "Criar uma lista de termos internos proibidos com a tradução para o cliente.",
+        "Resolver na hora o que está ao seu alcance, como o cancelamento da C010, em vez de encaminhar."
+      ],
+      "proximos_passos": [
+        "Até quarta-feira: revisar com o líder as conversas C003, C007 e C010 comparando com as respostas sugeridas.",
+        "Até sexta-feira: montar a tabela de prazos de encaminhamento com apoio da liderança.",
+        "Nas próximas 2 semanas: incluir prazo e protocolo em 100% das respostas com encaminhamento.",
+        "Em 45 dias: nova auditoria para medir resolução no primeiro contato e clareza."
+      ]
+    },
+    "Elisa": {
+      "ponto_forte": "Resolve de verdade (resolução média de 4,7) e escreve com clareza; a C008 é um exemplo de e-mail completo.",
+      "objetivo": "Manter a resolução acima de 4,5 e não ter nenhuma nota abaixo de 3 em tom ou empatia com clientes irritados nos próximos 30 dias.",
+      "realidade": "Nota geral média de 74,2. O desempenho cai sob pressão: na C011, com o cliente no quarto contato, respondeu 'Se o senhor tivesse lido o e-mail, saberia.', tirando nota 1 em empatia e tom, e reprocessou o reembolso sem confirmar a identidade.",
+      "opcoes": [
+        "Usar a técnica 'acolher antes de explicar': primeira frase sempre reconhece o sentimento do cliente.",
+        "Quando perceber irritação, pausar 10 segundos e reler a última mensagem antes de responder.",
+        "Treinar com o líder simulações de clientes irritados (role-play) usando casos reais anonimizados.",
+        "Pedir apoio ao líder quando o cliente estiver no terceiro contato ou mais."
+      ],
+      "proximos_passos": [
+        "Esta semana: role-play de 20 minutos com o líder usando o caso C011 e a resposta sugerida.",
+        "Até sexta-feira: escrever 3 frases de acolhimento próprias para clientes irritados.",
+        "Nas próximas 4 semanas: confirmar a identidade antes de qualquer reembolso ou alteração, mesmo com pressa.",
+        "Em 30 dias: auditoria focada em conversas com cliente irritado."
+      ]
+    }
+  }
+}

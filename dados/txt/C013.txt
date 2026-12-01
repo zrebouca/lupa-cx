@@ -1,0 +1,11 @@
+# Exemplo de conversa em TXT (dados fictícios).
+# As linhas que começam com "#" e têm "chave: valor" são o cabeçalho.
+# Cada mensagem segue o formato: [AAAA-MM-DD HH:MM] Autor: texto
+# conversa: C013
+# canal: chat
+# atendente: Bruna
+[2026-11-08 14:00] Cliente: Oi, o site cobrou frete de R$ 25 mas no anúncio dizia frete grátis acima de R$ 199. Meu carrinho deu R$ 210.
+[2026-11-08 14:01] Atendente: Oi! Que bom que você avisou antes de pagar. Me confirma o e-mail da sua conta para eu olhar o carrinho?
+[2026-11-08 14:02] Cliente: tiago.exemplo@email.com
+[2026-11-08 14:03] Atendente: Obrigada, Tiago. O frete grátis vale para o Nordeste e Sudeste, e o seu CEP é do Norte, por isso o frete apareceu. Como o anúncio não deixou isso claro, liberei um cupom de frete grátis só para você: FRETEBRISA. Vale até amanhã. Protocolo 2026110803.
+[2026-11-08 14:04] Cliente: Show, funcionou. Valeu!

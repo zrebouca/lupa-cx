@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lupa CX · Relatório de qualidade</title>
+<style>
+  :root {
+    --fundo: #f6f7f9; --cartao: #ffffff; --borda: #e3e6eb;
+    --texto: #1b1f24; --texto-2: #4a5360; --texto-3: #6b7480;
+    --destaque: #0f766e; --destaque-suave: #e6f3f1;
+    --barra: #0f766e;
+    --ok: #15803d; --alerta: #b45309;
+    /* Mapa de calor: escala divergente 1 (ruim) -> 3 (neutro) -> 5 (bom) */
+    --n1: #f3c4b4; --n2: #f9e1d7; --n3: #ebedf0; --n4: #cfe7e2; --n5: #9fd3c8;
+    --tinta-celula: #1b1f24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #111418; --cartao: #1a1f25; --borda: #2c333c;
+      --texto: #eef1f4; --texto-2: #b7c0ca; --texto-3: #8b95a1;
+      --destaque: #5eead4; --destaque-suave: #163330;
+      --barra: #2dd4bf;
+      --ok: #4ade80; --alerta: #fbbf24;
+      --n1: #7a3524; --n2: #4d2e26; --n3: #2c333c; --n4: #1f4a44; --n5: #1d6b5f;
+      --tinta-celula: #eef1f4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .pagina { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { margin-bottom: 28px; }
+  .marca { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--destaque); font-weight: 700; }
+  h1 { font-size: 28px; margin: 4px 0 6px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; }
+  .sub { color: var(--texto-2); margin: 0 0 14px; font-size: 14px; }
+  .meta { color: var(--texto-3); font-size: 13px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; }
+  .kpi .rotulo { color: var(--texto-2); font-size: 13px; }
+  .kpi .valor { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi .nota-rodape { color: var(--texto-3); font-size: 12px; }
+
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 18px; }
+  .rolagem { overflow-x: auto; }
+
+  table { border-collapse: separate; border-spacing: 2px; width: 100%; font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; font-weight: 600; color: var(--texto-2); text-align: center; padding: 6px 8px; }
+  th:first-child, td.nome { text-align: left; }
+  td { padding: 10px 8px; text-align: center; border-radius: 4px; }
+  td.nome { font-weight: 600; white-space: nowrap; }
+  td.n1 { background: var(--n1); } td.n2 { background: var(--n2); } td.n3 { background: var(--n3); }
+  td.n4 { background: var(--n4); } td.n5 { background: var(--n5); }
+  td[class^="n"] { color: var(--tinta-celula); cursor: default; }
+  tr.media td.nome { color: var(--texto-2); }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--texto-2); margin-top: 10px; align-items: center; }
+  .legenda span.amostra { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+  .ofensor { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 40px; gap: 12px; align-items: center; padding: 6px 0; }
+  .ofensor .trilho { height: 14px; }
+  .ofensor .barra { height: 14px; background: var(--barra); border-radius: 0 4px 4px 0; min-width: 4px; }
+  .ofensor .qtd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .ofensor .onde { grid-column: 1 / -1; color: var(--texto-3); font-size: 12px; margin-top: -4px; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .coach h3 { margin: 0 0 2px; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .coach .pilula { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; color: var(--tinta-celula); }
+  .coach .forte { background: var(--destaque-suave); border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 10px 0; }
+  .grow { margin: 0; }
+  .grow dt { font-weight: 700; font-size: 13px; color: var(--destaque); margin-top: 10px; }
+  .grow dd { margin: 2px 0 0; font-size: 14px; }
+  .grow ul { margin: 4px 0 0; padding-left: 18px; }
+
+  details.conversa { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; margin-bottom: 10px; }
+  details.conversa > summary { cursor: pointer; padding: 14px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; list-style: none; }
+  details.conversa > summary::-webkit-details-marker { display: none; }
+  details.conversa > summary::before { content: "▸"; color: var(--texto-3); }
+  details.conversa[open] > summary::before { content: "▾"; }
+  .conversa .corpo { padding: 0 18px 18px; }
+  .conversa .id { font-weight: 700; }
+  .conversa .resumo { color: var(--texto-2); font-size: 14px; flex: 1 1 300px; }
+  .aval { width: 100%; border-spacing: 0; font-size: 14px; }
+  .aval td, .aval th { text-align: left; padding: 8px; border-top: 1px solid var(--borda); vertical-align: top; border-radius: 0; }
+  .aval td.nota { text-align: center; font-weight: 700; width: 52px; border-radius: 4px; }
+  .evid { font-style: italic; color: var(--texto-2); }
+  .selo { font-size: 12px; font-style: normal; white-space: nowrap; }
+  .selo.ok { color: var(--ok); } .selo.alerta { color: var(--alerta); font-weight: 600; }
+  .antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .antes-depois div { border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .antes { background: var(--n2); color: var(--tinta-celula); } .depois { background: var(--n4); color: var(--tinta-celula); }
+  .antes-depois b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .atritos { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .transcricao { background: var(--fundo); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 8px; }
+  .transcricao p { margin: 4px 0; }
+  .transcricao .hora { color: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .transcricao .cli { color: var(--texto-2); font-weight: 600; }
+  .transcricao .ate { color: var(--destaque); font-weight: 600; }
+  h4 { margin: 18px 0 4px; font-size: 14px; }
+  footer { margin-top: 48px; color: var(--texto-3); font-size: 12px; border-top: 1px solid var(--borda); padding-top: 14px; }
+  @media (max-width: 640px) {
+    .antes-depois { grid-template-columns: 1fr; }
+    .ofensor { grid-template-columns: 1fr 1fr 32px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<header>
+  <div class="marca">Lupa CX</div>
+  <h1>Relatório de qualidade do atendimento</h1>
+  <p class="meta">{{ empresa }} · gerado em {{ gerado_em }} · avaliador: {{ modelo }}</p>
+</header>
+
+<section class="kpis" aria-label="Indicadores gerais">
+  <div class="kpi">
+    <div class="rotulo">Nota geral de qualidade</div>
+    <div class="valor">{{ geral.nota_geral | inteiro }}<small style="font-size:16px;color:var(--texto-3)">/100</small></div>
+    <div class="nota-rodape">média ponderada pelos pesos do YAML</div>
+  </div>
+  <div class="kpi">
+    <div class="rotulo">Conversas auditadas</div>
+    <div class="valor">{{ geral.conversas }}</div>
+    <div class="nota-rodape">{{ geral.atendentes }} atendentes</div>
+  </div>
+  {% if geral.taxa_resolucao is not none %}
+  <div class="kpi">
+    <div class="rotulo">Resolução no 1º contato</div>
+    <div class="valor">{{ geral.taxa_resolucao | inteiro }}%</div>
+    <div class="nota-rodape">conversas com nota ≥ 4 em resolução</div>
+  </div>
+  {% endif %}
+  <div class="kpi">
+    <div class="rotulo">Evidências conferidas</div>
+    <div class="valor">{{ geral.evidencias_conferidas | inteiro }}%</div>
+    <div class="nota-rodape">trechos citados pela IA encontrados na conversa</div>
+  </div>
+</section>
+
+<h2>Notas por atendente e critério</h2>
+<p class="sub">Média de 1 a 5 em cada critério. A última coluna é a nota geral (0 a 100).</p>
+<div class="cartao rolagem">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Atendente</th>
+        {% for c in criterios %}<th scope="col">{{ c.nome }}{% if c.tipo == "metrica" %}*{% endif %}</th>{% endfor %}
+        <th scope="col">Nota geral</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for nome, dados in por_atendente.items() %}
+      <tr>
+        <td class="nome">{{ nome }}</td>
+        {% for c in criterios %}
+          {% set m = dados.medias.get(c.id) %}
+          {% if m is not none %}
+          <td class="{{ m | classe_nota }}" title="{{ nome }} · {{ c.nome }}: {{ m | br }} de 5">{{ m | br }}</td>
+          {% else %}<td>–</td>{% endif %}
+        {% endfor %}
+        <td class="{{ dados.nota_geral | classe_nota_100 }}" title="{{ nome }} · nota geral {{ dados.nota_geral | inteiro }} de 100"><b>{{ dados.nota_geral | inteiro }}</b></td>
+      </tr>
+      {% endfor %}
+      <tr class="media">
+        <td class="nome">Média do time</td>
+        {% for c in criterios %}
+          {% set m = geral.medias_por_criterio.get(c.id) %}
+          <td class="{{ m | classe_nota }}" title="Time · {{ c.nome }}: {{ m | br }} de 5">{{ m | br }}</td>
+        {% endfor %}
+        <td class="{{ geral.nota_geral | classe_nota_100 }}"><b>{{ geral.nota_geral | inteiro }}</b></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="legenda">
+    <span><span class="amostra" style="background:var(--n1)"></span>1 · crítico</span>
+    <span><span class="amostra" style="background:var(--n2)"></span>2</span>
+    <span><span class="amostra" style="background:var(--n3)"></span>3 · neutro</span>
+    <span><span class="amostra" style="background:var(--n4)"></span>4</span>
+    <span><span class="amostra" style="background:var(--n5)"></span>5 · excelente</span>
+    <span>* calculado pelo código, sem IA</span>
+  </div>
+</div>
+
+<h2>Principais ofensores</h2>
+<p class="sub">Pontos de atrito mais frequentes, agrupados pelas categorias do YAML.</p>
+<div class="cartao">
+  {% for o in geral.ofensores %}
+  <div class="ofensor" title="{{ o.categoria }}: {{ o.ocorrencias }} ocorrência(s)">
+    <div>{{ o.categoria | capitalize }}</div>
+    <div class="trilho"><div class="barra" style="width: {{ (o.ocorrencias / maior_ofensor * 100) | round(1) }}%"></div></div>
+    <div class="qtd">{{ o.ocorrencias }}</div>
+    <div class="onde">em {{ o.conversas | join(", ") }}</div>
+  </div>
+  {% else %}
+  <p>Nenhum ponto de atrito encontrado.</p>
+  {% endfor %}
+</div>
+
+<h2>Plano de coaching (modelo GROW)</h2>
+<p class="sub">Um plano por atendente: <b>G</b>oal (objetivo), <b>R</b>eality (realidade), <b>O</b>ptions (opções) e <b>W</b>ay forward (próximos passos).</p>
+<div class="grade">
+  {% for nome, dados in por_atendente.items() %}
+  <article class="cartao coach">
+    <h3>{{ nome }} <span class="pilula {{ dados.nota_geral | classe_nota_100 }}" style="background:var(--{{ dados.nota_geral | classe_nota_100 }})">{{ dados.nota_geral | inteiro }}/100</span></h3>
+    <div class="meta">{{ dados.conversas }} conversas · foco: {{ dados.criterio_mais_fraco }}</div>
+    {% set plano = coaching.get(nome) %}
+    {% if plano %}
+    <div class="forte"><b>Ponto forte:</b> {{ plano.ponto_forte }}</div>
+    <dl class="grow">
+      <dt>G · Objetivo</dt><dd>{{ plano.objetivo }}</dd>
+      <dt>R · Realidade</dt><dd>{{ plano.realidade }}</dd>
+      <dt>O · Opções</dt><dd><ul>{% for x in plano.opcoes %}<li>{{ x }}</li>{% endfor %}</ul></dd>
+      <dt>W · Próximos passos</dt><dd><ul>{% for x in plano.proximos_passos %}<li>{{ x }}</li>{% endfor %}</ul></dd>
+    </dl>
+    {% else %}
+    <p class="sub">Plano não gerado (veja o terminal para o motivo).</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<h2>Conversas auditadas</h2>
+<p class="sub">Clique em uma conversa para ver notas, evidências, atritos e a resposta sugerida.</p>
+{% for r in resultados | sort(attribute="nota_geral") %}
+<details class="conversa">
+  <summary>
+    <span class="id">{{ r.conversa_id }}</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--{{ r.nota_geral | classe_nota_100 }})">{{ r.nota_geral | inteiro }}/100</span>
+    <span class="meta">{{ r.atendente }} · {{ r.canal }}</span>
+    <span class="resumo">{{ r.resumo }}</span>
+    {% set alertas = r.avaliacoes | rejectattr("evidencia_confere") | list %}
+    {% if alertas %}<span class="selo alerta">⚠ {{ alertas | length }} evidência(s) não encontrada(s)</span>{% endif %}
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      {% for a in r.avaliacoes %}
+        <tr>
+          <td>{{ nomes[a.criterio_id] }}</td>
+          <td class="nota {{ a.nota | classe_nota }}">{{ a.nota }}</td>
+          <td>
+            {{ a.justificativa }}<br>
+            <span class="evid">“{{ a.evidencia }}”</span>
+            {% if a.origem == "metrica" %}<span class="selo ok">· métrica calculada</span>
+            {% elif a.evidencia_confere %}<span class="selo ok">✓ evidência encontrada na conversa</span>
+            {% else %}<span class="selo alerta">⚠ trecho não encontrado na conversa: revisar manualmente</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    {% if r.pontos_de_atrito %}
+    <ul class="atritos">{% for p in r.pontos_de_atrito %}<li><b>{{ p.categoria }}:</b> {{ p.descricao }}</li>{% endfor %}</ul>
+    {% else %}<p class="sub">Nenhum.</p>{% endif %}
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>{{ r.resposta_sugerida.mensagem_original }}</div>
+      <div class="depois"><b>Como poderia ser</b>{{ r.resposta_sugerida.versao_melhorada }}</div>
+    </div>
+    <p class="sub" style="margin-top:6px">{{ r.resposta_sugerida.por_que }}</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        {% for m in conversas[r.conversa_id].mensagens %}
+        <p><span class="hora">{{ m.data_hora.strftime("%d/%m %H:%M") }}</span>
+           <span class="{{ 'cli' if m.autor == 'cliente' else 'ate' }}">{{ m.autor | capitalize }}:</span> {{ m.texto }}</p>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+</details>
+{% endfor %}
+
+{% if falhas %}
+<h2>Conversas que não puderam ser avaliadas</h2>
+<div class="cartao"><ul>{% for f in falhas %}<li><b>{{ f.conversa_id }}:</b> {{ f.erro }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<footer>
+  Gerado pelo Lupa CX. As notas da IA são um apoio à monitoria de qualidade, não substituem a revisão humana:
+  use o selo de evidência para priorizar o que revisar. Dados de demonstração 100% fictícios.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1909 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lupa CX · Relatório de qualidade</title>
+<style>
+  :root {
+    --fundo: #f6f7f9; --cartao: #ffffff; --borda: #e3e6eb;
+    --texto: #1b1f24; --texto-2: #4a5360; --texto-3: #6b7480;
+    --destaque: #0f766e; --destaque-suave: #e6f3f1;
+    --barra: #0f766e;
+    --ok: #15803d; --alerta: #b45309;
+    /* Mapa de calor: escala divergente 1 (ruim) -> 3 (neutro) -> 5 (bom) */
+    --n1: #f3c4b4; --n2: #f9e1d7; --n3: #ebedf0; --n4: #cfe7e2; --n5: #9fd3c8;
+    --tinta-celula: #1b1f24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #111418; --cartao: #1a1f25; --borda: #2c333c;
+      --texto: #eef1f4; --texto-2: #b7c0ca; --texto-3: #8b95a1;
+      --destaque: #5eead4; --destaque-suave: #163330;
+      --barra: #2dd4bf;
+      --ok: #4ade80; --alerta: #fbbf24;
+      --n1: #7a3524; --n2: #4d2e26; --n3: #2c333c; --n4: #1f4a44; --n5: #1d6b5f;
+      --tinta-celula: #eef1f4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .pagina { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { margin-bottom: 28px; }
+  .marca { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--destaque); font-weight: 700; }
+  h1 { font-size: 28px; margin: 4px 0 6px; }
+  h2 { font-size: 19px; margin: 40px 0 6px; }
+  .sub { color: var(--texto-2); margin: 0 0 14px; font-size: 14px; }
+  .meta { color: var(--texto-3); font-size: 13px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 16px; }
+  .kpi .rotulo { color: var(--texto-2); font-size: 13px; }
+  .kpi .valor { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi .nota-rodape { color: var(--texto-3); font-size: 12px; }
+
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 18px; }
+  .rolagem { overflow-x: auto; }
+
+  table { border-collapse: separate; border-spacing: 2px; width: 100%; font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; font-weight: 600; color: var(--texto-2); text-align: center; padding: 6px 8px; }
+  th:first-child, td.nome { text-align: left; }
+  td { padding: 10px 8px; text-align: center; border-radius: 4px; }
+  td.nome { font-weight: 600; white-space: nowrap; }
+  td.n1 { background: var(--n1); } td.n2 { background: var(--n2); } td.n3 { background: var(--n3); }
+  td.n4 { background: var(--n4); } td.n5 { background: var(--n5); }
+  td[class^="n"] { color: var(--tinta-celula); cursor: default; }
+  tr.media td.nome { color: var(--texto-2); }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--texto-2); margin-top: 10px; align-items: center; }
+  .legenda span.amostra { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+  .ofensor { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 40px; gap: 12px; align-items: center; padding: 6px 0; }
+  .ofensor .trilho { height: 14px; }
+  .ofensor .barra { height: 14px; background: var(--barra); border-radius: 0 4px 4px 0; min-width: 4px; }
+  .ofensor .qtd { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .ofensor .onde { grid-column: 1 / -1; color: var(--texto-3); font-size: 12px; margin-top: -4px; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .coach h3 { margin: 0 0 2px; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .coach .pilula { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 99px; color: var(--tinta-celula); }
+  .coach .forte { background: var(--destaque-suave); border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 10px 0; }
+  .grow { margin: 0; }
+  .grow dt { font-weight: 700; font-size: 13px; color: var(--destaque); margin-top: 10px; }
+  .grow dd { margin: 2px 0 0; font-size: 14px; }
+  .grow ul { margin: 4px 0 0; padding-left: 18px; }
+
+  details.conversa { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; margin-bottom: 10px; }
+  details.conversa > summary { cursor: pointer; padding: 14px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; list-style: none; }
+  details.conversa > summary::-webkit-details-marker { display: none; }
+  details.conversa > summary::before { content: "▸"; color: var(--texto-3); }
+  details.conversa[open] > summary::before { content: "▾"; }
+  .conversa .corpo { padding: 0 18px 18px; }
+  .conversa .id { font-weight: 700; }
+  .conversa .resumo { color: var(--texto-2); font-size: 14px; flex: 1 1 300px; }
+  .aval { width: 100%; border-spacing: 0; font-size: 14px; }
+  .aval td, .aval th { text-align: left; padding: 8px; border-top: 1px solid var(--borda); vertical-align: top; border-radius: 0; }
+  .aval td.nota { text-align: center; font-weight: 700; width: 52px; border-radius: 4px; }
+  .evid { font-style: italic; color: var(--texto-2); }
+  .selo { font-size: 12px; font-style: normal; white-space: nowrap; }
+  .selo.ok { color: var(--ok); } .selo.alerta { color: var(--alerta); font-weight: 600; }
+  .antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .antes-depois div { border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .antes { background: var(--n2); color: var(--tinta-celula); } .depois { background: var(--n4); color: var(--tinta-celula); }
+  .antes-depois b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .atritos { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .transcricao { background: var(--fundo); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 8px; }
+  .transcricao p { margin: 4px 0; }
+  .transcricao .hora { color: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .transcricao .cli { color: var(--texto-2); font-weight: 600; }
+  .transcricao .ate { color: var(--destaque); font-weight: 600; }
+  h4 { margin: 18px 0 4px; font-size: 14px; }
+  footer { margin-top: 48px; color: var(--texto-3); font-size: 12px; border-top: 1px solid var(--borda); padding-top: 14px; }
+  @media (max-width: 640px) {
+    .antes-depois { grid-template-columns: 1fr; }
+    .ofensor { grid-template-columns: 1fr 1fr 32px; }
+    h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<header>
+  <div class="marca">Lupa CX</div>
+  <h1>Relatório de qualidade do atendimento</h1>
+  <p class="meta">Moda Brisa (loja online fictícia) · gerado em 01/12/2026 10:42 · avaliador: demonstração (resultados de exemplo, sem chamada à API)</p>
+</header>
+
+<section class="kpis" aria-label="Indicadores gerais">
+  <div class="kpi">
+    <div class="rotulo">Nota geral de qualidade</div>
+    <div class="valor">62<small style="font-size:16px;color:var(--texto-3)">/100</small></div>
+    <div class="nota-rodape">média ponderada pelos pesos do YAML</div>
+  </div>
+  <div class="kpi">
+    <div class="rotulo">Conversas auditadas</div>
+    <div class="valor">12</div>
+    <div class="nota-rodape">4 atendentes</div>
+  </div>
+  
+  <div class="kpi">
+    <div class="rotulo">Resolução no 1º contato</div>
+    <div class="valor">58%</div>
+    <div class="nota-rodape">conversas com nota ≥ 4 em resolução</div>
+  </div>
+  
+  <div class="kpi">
+    <div class="rotulo">Evidências conferidas</div>
+    <div class="valor">98%</div>
+    <div class="nota-rodape">trechos citados pela IA encontrados na conversa</div>
+  </div>
+</section>
+
+<h2>Notas por atendente e critério</h2>
+<p class="sub">Média de 1 a 5 em cada critério. A última coluna é a nota geral (0 a 100).</p>
+<div class="cartao rolagem">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Atendente</th>
+        <th scope="col">Empatia</th><th scope="col">Clareza</th><th scope="col">Resolução no 1º contato</th><th scope="col">Cumprimento de procedimento</th><th scope="col">Tom e cordialidade</th><th scope="col">Tempo de resposta*</th>
+        <th scope="col">Nota geral</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td class="nome">Bruna</td>
+        
+          
+          
+          <td class="n5" title="Bruna · Empatia: 5,0 de 5">5,0</td>
+          
+        
+          
+          
+          <td class="n5" title="Bruna · Clareza: 5,0 de 5">5,0</td>
+          
+        
+          
+          
+          <td class="n5" title="Bruna · Resolução no 1º contato: 5,0 de 5">5,0</td>
+          
+        
+          
+          
+          <td class="n5" title="Bruna · Cumprimento de procedimento: 5,0 de 5">5,0</td>
+          
+        
+          
+          
+          <td class="n5" title="Bruna · Tom e cordialidade: 5,0 de 5">5,0</td>
+          
+        
+          
+          
+          <td class="n4" title="Bruna · Tempo de resposta: 4,3 de 5">4,3</td>
+          
+        
+        <td class="n5" title="Bruna · nota geral 98 de 100"><b>98</b></td>
+      </tr>
+      
+      <tr>
+        <td class="nome">Caio</td>
+        
+          
+          
+          <td class="n1" title="Caio · Empatia: 1,3 de 5">1,3</td>
+          
+        
+          
+          
+          <td class="n2" title="Caio · Clareza: 2,3 de 5">2,3</td>
+          
+        
+          
+          
+          <td class="n3" title="Caio · Resolução no 1º contato: 3,0 de 5">3,0</td>
+          
+        
+          
+          
+          <td class="n2" title="Caio · Cumprimento de procedimento: 2,0 de 5">2,0</td>
+          
+        
+          
+          
+          <td class="n2" title="Caio · Tom e cordialidade: 2,3 de 5">2,3</td>
+          
+        
+          
+          
+          <td class="n5" title="Caio · Tempo de resposta: 5,0 de 5">5,0</td>
+          
+        
+        <td class="n3" title="Caio · nota geral 38 de 100"><b>38</b></td>
+      </tr>
+      
+      <tr>
+        <td class="nome">Diego</td>
+        
+          
+          
+          <td class="n4" title="Diego · Empatia: 3,7 de 5">3,7</td>
+          
+        
+          
+          
+          <td class="n2" title="Diego · Clareza: 1,7 de 5">1,7</td>
+          
+        
+          
+          
+          <td class="n2" title="Diego · Resolução no 1º contato: 1,7 de 5">1,7</td>
+          
+        
+          
+          
+          <td class="n2" title="Diego · Cumprimento de procedimento: 2,0 de 5">2,0</td>
+          
+        
+          
+          
+          <td class="n4" title="Diego · Tom e cordialidade: 4,0 de 5">4,0</td>
+          
+        
+          
+          
+          <td class="n4" title="Diego · Tempo de resposta: 3,7 de 5">3,7</td>
+          
+        
+        <td class="n2" title="Diego · nota geral 37 de 100"><b>37</b></td>
+      </tr>
+      
+      <tr>
+        <td class="nome">Elisa</td>
+        
+          
+          
+          <td class="n3" title="Elisa · Empatia: 3,0 de 5">3,0</td>
+          
+        
+          
+          
+          <td class="n5" title="Elisa · Clareza: 4,7 de 5">4,7</td>
+          
+        
+          
+          
+          <td class="n5" title="Elisa · Resolução no 1º contato: 4,7 de 5">4,7</td>
+          
+        
+          
+          
+          <td class="n4" title="Elisa · Cumprimento de procedimento: 3,7 de 5">3,7</td>
+          
+        
+          
+          
+          <td class="n3" title="Elisa · Tom e cordialidade: 3,3 de 5">3,3</td>
+          
+        
+          
+          
+          <td class="n4" title="Elisa · Tempo de resposta: 3,7 de 5">3,7</td>
+          
+        
+        <td class="n4" title="Elisa · nota geral 74 de 100"><b>74</b></td>
+      </tr>
+      
+      <tr class="media">
+        <td class="nome">Média do time</td>
+        
+          
+          <td class="n3" title="Time · Empatia: 3,2 de 5">3,2</td>
+        
+          
+          <td class="n3" title="Time · Clareza: 3,4 de 5">3,4</td>
+        
+          
+          <td class="n4" title="Time · Resolução no 1º contato: 3,6 de 5">3,6</td>
+        
+          
+          <td class="n3" title="Time · Cumprimento de procedimento: 3,2 de 5">3,2</td>
+        
+          
+          <td class="n4" title="Time · Tom e cordialidade: 3,7 de 5">3,7</td>
+        
+          
+          <td class="n4" title="Time · Tempo de resposta: 4,2 de 5">4,2</td>
+        
+        <td class="n3"><b>62</b></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="legenda">
+    <span><span class="amostra" style="background:var(--n1)"></span>1 · crítico</span>
+    <span><span class="amostra" style="background:var(--n2)"></span>2</span>
+    <span><span class="amostra" style="background:var(--n3)"></span>3 · neutro</span>
+    <span><span class="amostra" style="background:var(--n4)"></span>4</span>
+    <span><span class="amostra" style="background:var(--n5)"></span>5 · excelente</span>
+    <span>* calculado pelo código, sem IA</span>
+  </div>
+</div>
+
+<h2>Principais ofensores</h2>
+<p class="sub">Pontos de atrito mais frequentes, agrupados pelas categorias do YAML.</p>
+<div class="cartao">
+  
+  <div class="ofensor" title="sem prazo ou próximo passo: 5 ocorrência(s)">
+    <div>Sem prazo ou próximo passo</div>
+    <div class="trilho"><div class="barra" style="width: 100.0%"></div></div>
+    <div class="qtd">5</div>
+    <div class="onde">em C002, C003, C006, C007, C010</div>
+  </div>
+  
+  <div class="ofensor" title="demora na resposta: 4 ocorrência(s)">
+    <div>Demora na resposta</div>
+    <div class="trilho"><div class="barra" style="width: 80.0%"></div></div>
+    <div class="qtd">4</div>
+    <div class="onde">em C004, C010, C011, C012</div>
+  </div>
+  
+  <div class="ofensor" title="problema não resolvido: 3 ocorrência(s)">
+    <div>Problema não resolvido</div>
+    <div class="trilho"><div class="barra" style="width: 60.0%"></div></div>
+    <div class="qtd">3</div>
+    <div class="onde">em C003, C006, C010</div>
+  </div>
+  
+  <div class="ofensor" title="cliente teve que repetir informação: 3 ocorrência(s)">
+    <div>Cliente teve que repetir informação</div>
+    <div class="trilho"><div class="barra" style="width: 60.0%"></div></div>
+    <div class="qtd">3</div>
+    <div class="onde">em C006, C007, C011</div>
+  </div>
+  
+  <div class="ofensor" title="informação incompleta ou errada: 2 ocorrência(s)">
+    <div>Informação incompleta ou errada</div>
+    <div class="trilho"><div class="barra" style="width: 40.0%"></div></div>
+    <div class="qtd">2</div>
+    <div class="onde">em C002, C011</div>
+  </div>
+  
+  <div class="ofensor" title="procedimento não seguido: 1 ocorrência(s)">
+    <div>Procedimento não seguido</div>
+    <div class="trilho"><div class="barra" style="width: 20.0%"></div></div>
+    <div class="qtd">1</div>
+    <div class="onde">em C002</div>
+  </div>
+  
+  <div class="ofensor" title="falta de empatia: 1 ocorrência(s)">
+    <div>Falta de empatia</div>
+    <div class="trilho"><div class="barra" style="width: 20.0%"></div></div>
+    <div class="qtd">1</div>
+    <div class="onde">em C006</div>
+  </div>
+  
+  <div class="ofensor" title="linguagem confusa ou jargão: 1 ocorrência(s)">
+    <div>Linguagem confusa ou jargão</div>
+    <div class="trilho"><div class="barra" style="width: 20.0%"></div></div>
+    <div class="qtd">1</div>
+    <div class="onde">em C007</div>
+  </div>
+  
+  <div class="ofensor" title="outro: 1 ocorrência(s)">
+    <div>Outro</div>
+    <div class="trilho"><div class="barra" style="width: 20.0%"></div></div>
+    <div class="qtd">1</div>
+    <div class="onde">em C008</div>
+  </div>
+  
+  <div class="ofensor" title="tom inadequado: 1 ocorrência(s)">
+    <div>Tom inadequado</div>
+    <div class="trilho"><div class="barra" style="width: 20.0%"></div></div>
+    <div class="qtd">1</div>
+    <div class="onde">em C011</div>
+  </div>
+  
+</div>
+
+<h2>Plano de coaching (modelo GROW)</h2>
+<p class="sub">Um plano por atendente: <b>G</b>oal (objetivo), <b>R</b>eality (realidade), <b>O</b>ptions (opções) e <b>W</b>ay forward (próximos passos).</p>
+<div class="grade">
+  
+  <article class="cartao coach">
+    <h3>Bruna <span class="pilula n5" style="background:var(--n5)">98/100</span></h3>
+    <div class="meta">3 conversas · foco: Tempo de resposta</div>
+    
+    
+    <div class="forte"><b>Ponto forte:</b> Referência do time: empatia personalizada, procedimento completo e resolução no primeiro contato em 100% das conversas auditadas.</div>
+    <dl class="grow">
+      <dt>G · Objetivo</dt><dd>Manter a nota geral acima de 95 e trazer a primeira resposta no chat para dentro da meta de 2 minutos em pelo menos 90% dos atendimentos nos próximos 30 dias.</dd>
+      <dt>R · Realidade</dt><dd>Nota geral média de 98,5. O único critério abaixo de 5 é tempo de resposta (média 4,3): na C012 a primeira resposta levou 5 minutos num dia de fila cheia.</dd>
+      <dt>O · Opções</dt><dd><ul><li>Usar uma mensagem de saudação rápida (&#39;Oi! Já estou com você&#39;) antes de pesquisar a resposta completa.</li><li>Revisar com a liderança a distribuição de chats nos horários de pico.</li><li>Compartilhar suas mensagens de C001 e C005 como exemplos na biblioteca de boas práticas do time.</li></ul></dd>
+      <dt>W · Próximos passos</dt><dd><ul><li>Até sexta-feira: criar 3 saudações rápidas no atalho de mensagens prontas.</li><li>Nas próximas 2 semanas: acompanhar o tempo de primeira resposta no painel diário.</li><li>Até o fim do mês: apresentar em 10 minutos, na reunião do time, como conduz uma troca do início ao fim (caso C005).</li></ul></dd>
+    </dl>
+    
+  </article>
+  
+  <article class="cartao coach">
+    <h3>Caio <span class="pilula n3" style="background:var(--n3)">38/100</span></h3>
+    <div class="meta">3 conversas · foco: Empatia</div>
+    
+    
+    <div class="forte"><b>Ponto forte:</b> Agilidade: respondeu dentro da meta em todas as conversas, e na C009 mostrou que conhece o procedimento de confirmação de identidade.</div>
+    <dl class="grow">
+      <dt>G · Objetivo</dt><dd>Sair de 1,3 para pelo menos 3,5 em empatia e de 2,0 para 4,0 em procedimento em 30 dias, mantendo o tempo de resposta dentro da meta.</dd>
+      <dt>R · Realidade</dt><dd>Nota geral média de 37,9. Empatia é o critério mais fraco (1,3): mensagens sem cumprimento nem nome (&#39;Prezado cliente, o reembolso segue o prazo padrão. Favor aguardar.&#39;). Na C002 alterou o pedido sem confirmar identidade e sem oferecer as opções da política.</dd>
+      <dt>O · Opções</dt><dd><ul><li>Adotar uma estrutura fixa de 3 passos em toda resposta: acolher, resolver, confirmar o próximo passo.</li><li>Fazer escuta de 5 atendimentos nota 5 da Bruna para observar o tom e a ordem do procedimento.</li><li>Usar um checklist de procedimento (identidade, opções da política, protocolo) fixado ao lado da tela.</li><li>Reescrever, com apoio do líder, as respostas das conversas C002 e C006 usando a versão sugerida pelo relatório.</li></ul></dd>
+      <dt>W · Próximos passos</dt><dd><ul><li>Esta semana: sessão de 30 minutos com o líder revisando C006 (cliente na terceira tentativa) e a resposta sugerida.</li><li>Até sexta-feira: aplicar o checklist de procedimento em todas as trocas e devoluções.</li><li>Em 15 dias: nova auditoria de 5 conversas focada em empatia e procedimento.</li><li>Em 30 dias: conversa de acompanhamento para comparar as notas com esta auditoria.</li></ul></dd>
+    </dl>
+    
+  </article>
+  
+  <article class="cartao coach">
+    <h3>Diego <span class="pilula n2" style="background:var(--n2)">37/100</span></h3>
+    <div class="meta">3 conversas · foco: Resolução no 1º contato</div>
+    
+    
+    <div class="forte"><b>Ponto forte:</b> Tom acolhedor e simpático (média 4,0 em tom e 3,7 em empatia): os clientes se sentem bem tratados.</div>
+    <dl class="grow">
+      <dt>G · Objetivo</dt><dd>Aumentar a resolução no primeiro contato de 0% para pelo menos 60% e a clareza de 1,7 para 4,0 nos próximos 45 dias.</dd>
+      <dt>R · Realidade</dt><dd>Nota geral média de 37,1. Nas 3 conversas o caso foi encaminhado sem prazo (&#39;em breve teremos um retorno&#39;, &#39;Assim que possível, pode deixar!&#39;). Na C007 usou termos internos (ETQ-GERADA, N2) e pediu de novo o número do pedido já informado.</dd>
+      <dt>O · Opções</dt><dd><ul><li>Antes de responder, se perguntar: &#39;o cliente sabe o que vai acontecer, quando e qual é o protocolo?&#39;.</li><li>Montar com a logística e o financeiro uma tabela de prazos reais para encaminhamentos, para nunca usar &#39;em breve&#39;.</li><li>Criar uma lista de termos internos proibidos com a tradução para o cliente.</li><li>Resolver na hora o que está ao seu alcance, como o cancelamento da C010, em vez de encaminhar.</li></ul></dd>
+      <dt>W · Próximos passos</dt><dd><ul><li>Até quarta-feira: revisar com o líder as conversas C003, C007 e C010 comparando com as respostas sugeridas.</li><li>Até sexta-feira: montar a tabela de prazos de encaminhamento com apoio da liderança.</li><li>Nas próximas 2 semanas: incluir prazo e protocolo em 100% das respostas com encaminhamento.</li><li>Em 45 dias: nova auditoria para medir resolução no primeiro contato e clareza.</li></ul></dd>
+    </dl>
+    
+  </article>
+  
+  <article class="cartao coach">
+    <h3>Elisa <span class="pilula n4" style="background:var(--n4)">74/100</span></h3>
+    <div class="meta">3 conversas · foco: Empatia</div>
+    
+    
+    <div class="forte"><b>Ponto forte:</b> Resolve de verdade (resolução média de 4,7) e escreve com clareza; a C008 é um exemplo de e-mail completo.</div>
+    <dl class="grow">
+      <dt>G · Objetivo</dt><dd>Manter a resolução acima de 4,5 e não ter nenhuma nota abaixo de 3 em tom ou empatia com clientes irritados nos próximos 30 dias.</dd>
+      <dt>R · Realidade</dt><dd>Nota geral média de 74,2. O desempenho cai sob pressão: na C011, com o cliente no quarto contato, respondeu &#39;Se o senhor tivesse lido o e-mail, saberia.&#39;, tirando nota 1 em empatia e tom, e reprocessou o reembolso sem confirmar a identidade.</dd>
+      <dt>O · Opções</dt><dd><ul><li>Usar a técnica &#39;acolher antes de explicar&#39;: primeira frase sempre reconhece o sentimento do cliente.</li><li>Quando perceber irritação, pausar 10 segundos e reler a última mensagem antes de responder.</li><li>Treinar com o líder simulações de clientes irritados (role-play) usando casos reais anonimizados.</li><li>Pedir apoio ao líder quando o cliente estiver no terceiro contato ou mais.</li></ul></dd>
+      <dt>W · Próximos passos</dt><dd><ul><li>Esta semana: role-play de 20 minutos com o líder usando o caso C011 e a resposta sugerida.</li><li>Até sexta-feira: escrever 3 frases de acolhimento próprias para clientes irritados.</li><li>Nas próximas 4 semanas: confirmar a identidade antes de qualquer reembolso ou alteração, mesmo com pressa.</li><li>Em 30 dias: auditoria focada em conversas com cliente irritado.</li></ul></dd>
+    </dl>
+    
+  </article>
+  
+</div>
+
+<h2>Conversas auditadas</h2>
+<p class="sub">Clique em uma conversa para ver notas, evidências, atritos e a resposta sugerida.</p>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C006</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n1)">11/100</span>
+    <span class="meta">Caio · email</span>
+    <span class="resumo">Cliente na terceira tentativa recebeu resposta genérica, sem prazo e sem consulta ao pedido. Alto risco de reclamação em canais externos.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n1">1</td>
+          <td>
+            Ignora que é a terceira tentativa do cliente e não usa o nome dele.<br>
+            <span class="evid">“Prezado cliente, o reembolso segue o prazo padrão.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n1">1</td>
+          <td>
+            Não diz qual é o prazo nem em que situação o reembolso está.<br>
+            <span class="evid">“o reembolso segue o prazo padrão”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n1">1</td>
+          <td>
+            Nada foi verificado ou resolvido; o cliente vai precisar escrever de novo.<br>
+            <span class="evid">“Favor aguardar.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n1">1</td>
+          <td>
+            Não consultou o pedido 49010, não confirmou dados e não informou protocolo.<br>
+            <span class="evid">“Prezado cliente”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n2">2</td>
+          <td>
+            Formal e frio, soa como descaso diante de um cliente que já insistiu três vezes.<br>
+            <span class="evid">“Favor aguardar.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 40 min (meta do canal email: 4 h).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 40 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>cliente teve que repetir informação:</b> O cliente já tinha perguntado duas vezes antes.</li><li><b>sem prazo ou próximo passo:</b> A resposta não informa o prazo nem o status do reembolso.</li><li><b>falta de empatia:</b> A insistência e a frustração do cliente foram ignoradas.</li><li><b>problema não resolvido:</b> O reembolso continua sem previsão.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Prezado cliente, o reembolso segue o prazo padrão. Favor aguardar.</div>
+      <div class="depois"><b>Como poderia ser</b>Olá, Rafael. Peço desculpas por você ter precisado escrever três vezes, isso não deveria acontecer. Já estou consultando o pedido 49010 e te respondo ainda hoje, até as 18h, com a situação exata do reembolso, o prazo de crédito e o número do protocolo.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Reconhece a insistência, assume o caso e dá um prazo concreto para a resposta, sem prometer o que ainda não foi verificado.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">04/11 09:00</span>
+           <span class="cli">Cliente:</span> Bom dia. Devolvi o tênis do pedido 49010 há 15 dias e até agora não recebi o reembolso. Já é a terceira vez que pergunto. Rafael</p>
+        
+        <p><span class="hora">04/11 09:40</span>
+           <span class="ate">Atendente:</span> Prezado cliente, o reembolso segue o prazo padrão. Favor aguardar.</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C010</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n2)">27/100</span>
+    <span class="meta">Diego · email</span>
+    <span class="resumo">Pedido simples de cancelamento ficou sem solução e sem prazo, com resposta tardia para o canal.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n3">3</td>
+          <td>
+            Tenta acolher, mas de forma genérica.<br>
+            <span class="evid">“Que pena que você quer cancelar, mas entendo totalmente”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não diz o que vai fazer, nem quando a cliente terá resposta.<br>
+            <span class="evid">“Vou ver o que dá pra fazer e já te falo, tá bom?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n1">1</td>
+          <td>
+            O cancelamento, um pedido simples, não foi feito nem teve prazo.<br>
+            <span class="evid">“Qualquer coisa estou por aqui!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não confirmou os dados do pedido nem informou protocolo ou prazo de estorno.<br>
+            <span class="evid">“Oi, Fernanda!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n3">3</td>
+          <td>
+            Informal demais, e o comentário sobre economizar pode soar como julgamento.<br>
+            <span class="evid">“todo mundo quer economizar!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n3">3</td>
+          <td>
+            Primeira resposta em 8.5 h (meta do canal email: 4 h).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 8.5 h.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>problema não resolvido:</b> O pedido de cancelamento não foi executado.</li><li><b>demora na resposta:</b> A primeira resposta levou 8,5 horas, acima da meta de 4 horas do e-mail.</li><li><b>sem prazo ou próximo passo:</b> A cliente não sabe quando terá retorno.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Vou ver o que dá pra fazer e já te falo, tá bom?</div>
+      <div class="depois"><b>Como poderia ser</b>Pode deixar, eu cuido do cancelamento do pedido 54500. Me responde com o e-mail usado na compra para eu confirmar. Se o pedido ainda não tiver sido enviado, o cancelamento sai no mesmo dia e te mando o protocolo e o prazo do estorno logo em seguida.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Assume o caso, segue o procedimento e explica o que acontece depois.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">06/11 09:00</span>
+           <span class="cli">Cliente:</span> Quero cancelar o pedido 54500, achei mais barato em outro lugar. Fernanda</p>
+        
+        <p><span class="hora">06/11 17:30</span>
+           <span class="ate">Atendente:</span> Oi, Fernanda! Que pena que você quer cancelar, mas entendo totalmente, todo mundo quer economizar! Vou ver o que dá pra fazer e já te falo, tá bom? Qualquer coisa estou por aqui!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C002</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n2)">30/100</span>
+    <span class="meta">Caio · chat</span>
+    <span class="resumo">Troca resolvida no fim, mas com erro de tamanho, sem confirmar identidade e com respostas secas que obrigaram o cliente a puxar cada informação.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n1">1</td>
+          <td>
+            Não cumprimenta, não usa o nome e não reconhece o incômodo do cliente com a peça que não serviu.<br>
+            <span class="evid">“Ok. Troca feita para o tamanho 42.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não explica quando nem como a retirada acontece; o cliente precisou perguntar duas vezes.<br>
+            <span class="evid">“O motoboy retira. Mais alguma coisa?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n3">3</td>
+          <td>
+            A troca saiu, mas com tamanho errado no início e sem combinar a coleta de forma clara.<br>
+            <span class="evid">“Corrigido para 44.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n1">1</td>
+          <td>
+            Alterou o pedido sem confirmar identidade, não ofereceu as opções da política e não informou protocolo.<br>
+            <span class="evid">“Troca feita para o tamanho 42.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n2">2</td>
+          <td>
+            Respostas curtas e frias, que soam impacientes.<br>
+            <span class="evid">“Na entrega da nova.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 0.7 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 0.7 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>procedimento não seguido:</b> Troca registrada sem confirmar identidade e sem oferecer troca, vale-compra ou reembolso.</li><li><b>informação incompleta ou errada:</b> O tamanho 42 foi escolhido sem perguntar ao cliente.</li><li><b>sem prazo ou próximo passo:</b> O cliente teve que perguntar como e quando a peça seria retirada.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Ok. Troca feita para o tamanho 42. Chega em 7 dias úteis.</div>
+      <div class="depois"><b>Como poderia ser</b>Boa tarde! Que pena que a calça não serviu, vamos resolver. Para eu acessar o pedido 51877, me confirma o e-mail da compra? Depois disso você escolhe: troca por outro tamanho, vale-compra ou reembolso. Se for troca, qual tamanho você prefere?</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Confirma a identidade, oferece as opções da política e pergunta o tamanho em vez de supor.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">03/11 10:15</span>
+           <span class="cli">Cliente:</span> Boa tarde. Quero trocar a calça do pedido 51877, ficou pequena.</p>
+        
+        <p><span class="hora">03/11 10:15</span>
+           <span class="ate">Atendente:</span> Ok. Troca feita para o tamanho 42. Chega em 7 dias úteis.</p>
+        
+        <p><span class="hora">03/11 10:16</span>
+           <span class="cli">Cliente:</span> Mas eu queria o 44... e eu nem falei o tamanho.</p>
+        
+        <p><span class="hora">03/11 10:17</span>
+           <span class="ate">Atendente:</span> Corrigido para 44.</p>
+        
+        <p><span class="hora">03/11 10:17</span>
+           <span class="cli">Cliente:</span> Tá. Preciso devolver a outra como?</p>
+        
+        <p><span class="hora">03/11 10:18</span>
+           <span class="ate">Atendente:</span> O motoboy retira. Mais alguma coisa?</p>
+        
+        <p><span class="hora">03/11 10:19</span>
+           <span class="cli">Cliente:</span> Quando ele vem?</p>
+        
+        <p><span class="hora">03/11 10:19</span>
+           <span class="ate">Atendente:</span> Na entrega da nova.</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C007</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n3)">39/100</span>
+    <span class="meta">Diego · chat</span>
+    <span class="resumo">Atendimento simpático, mas com jargão interno, pedido de informação repetida e sem prazo para a troca de endereço.</span>
+    
+    <span class="selo alerta">⚠ 1 evidência(s) não encontrada(s)</span>
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n4">4</td>
+          <td>
+            Acolhedor e simpático com a mudança da cliente.<br>
+            <span class="evid">“Que legal, parabéns pela casa nova!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n1">1</td>
+          <td>
+            Usa termos internos que a cliente não entende e não diz se a mudança é possível.<br>
+            <span class="evid">“o pedido está com status ETQ-GERADA, aí a alteração tem que ir pro time de logística via chamado N2”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n2">2</td>
+          <td>
+            Encaminhou para a logística sem prazo; a cliente segue sem saber se o endereço será alterado.<br>
+            <span class="evid">“O pessoal da logística te responde.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não confirmou o e-mail do pedido e não passou o protocolo do chamado.<br>
+            <span class="evid">“Vou abrir pra você, ok?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n4">4</td>
+          <td>
+            Tom leve e cordial, embora informal demais em alguns momentos.<br>
+            <span class="evid">“Fica tranquila, vai dar tudo certo!”</span>
+            <span class="selo alerta">⚠ trecho não encontrado na conversa: revisar manualmente</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n4">4</td>
+          <td>
+            Primeira resposta em 3 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 3 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>cliente teve que repetir informação:</b> O atendente pediu o número do pedido que a cliente já tinha informado.</li><li><b>linguagem confusa ou jargão:</b> Termos internos (ETQ-GERADA, N2) deixaram a cliente confusa.</li><li><b>sem prazo ou próximo passo:</b> A cliente perguntou &#39;quando?&#39; e recebeu &#39;assim que possível&#39;.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Desculpa! Então, aqui no sistema o pedido está com status ETQ-GERADA, aí a alteração tem que ir pro time de logística via chamado N2. Vou abrir pra você, ok?</div>
+      <div class="depois"><b>Como poderia ser</b>Desculpa, você já tinha me passado! O pedido 53001 já está com a etiqueta de envio pronta, então quem muda o endereço é a nossa equipe de logística. Me confirma o e-mail da compra e o novo endereço completo? Já abro a solicitação, te passo o protocolo e o prazo de resposta da logística.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Troca o jargão por linguagem simples, segue o procedimento e se compromete com protocolo e prazo.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">05/11 13:00</span>
+           <span class="cli">Cliente:</span> Oi! Preciso mudar o endereço de entrega do pedido 53001, me mudei semana passada.</p>
+        
+        <p><span class="hora">05/11 13:03</span>
+           <span class="ate">Atendente:</span> Oi, tudo bem? Que legal, parabéns pela casa nova! Mudança é sempre uma correria, né? Vou te ajudar com certeza. Pode me passar o número do pedido?</p>
+        
+        <p><span class="hora">05/11 13:03</span>
+           <span class="cli">Cliente:</span> É o 53001, falei ali em cima</p>
+        
+        <p><span class="hora">05/11 13:05</span>
+           <span class="ate">Atendente:</span> Desculpa! Então, aqui no sistema o pedido está com status ETQ-GERADA, aí a alteração tem que ir pro time de logística via chamado N2. Vou abrir pra você, ok?</p>
+        
+        <p><span class="hora">05/11 13:05</span>
+           <span class="cli">Cliente:</span> Não entendi nada. Vai dar pra mudar ou não?</p>
+        
+        <p><span class="hora">05/11 13:07</span>
+           <span class="ate">Atendente:</span> Vai sim, fica tranquila! O pessoal da logística te responde.</p>
+        
+        <p><span class="hora">05/11 13:07</span>
+           <span class="cli">Cliente:</span> Quando?</p>
+        
+        <p><span class="hora">05/11 13:08</span>
+           <span class="ate">Atendente:</span> Assim que possível, pode deixar!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C011</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n3)">43/100</span>
+    <span class="meta">Elisa · chat</span>
+    <span class="resumo">Problema resolvido no fim, mas a primeira resposta culpou o cliente num contato já crítico. Tom sob pressão é o ponto de desenvolvimento.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n1">1</td>
+          <td>
+            Diante de um cliente no quarto contato, responde com um lembrete de regra em vez de acolher.<br>
+            <span class="evid">“Conforme já informado anteriormente, o prazo é de até 10 dias úteis após a coleta.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n4">4</td>
+          <td>
+            Na segunda resposta, explica a causa, a ação e o prazo com clareza.<br>
+            <span class="evid">“Já reprocessei agora e cai em até 2 dias úteis.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n4">4</td>
+          <td>
+            Encontrou e corrigiu o erro no estorno, mas só depois da insistência do cliente.<br>
+            <span class="evid">“o reembolso ficou travado por um erro no estorno”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n2">2</td>
+          <td>
+            Reprocessou o reembolso sem confirmar a identidade do cliente; informou o protocolo.<br>
+            <span class="evid">“Já reprocessei agora”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n1">1</td>
+          <td>
+            Culpa o cliente por não ter lido o e-mail.<br>
+            <span class="evid">“Se o senhor tivesse lido o e-mail, saberia.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n3">3</td>
+          <td>
+            Primeira resposta em 6 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 6 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>tom inadequado:</b> A atendente culpou o cliente por não ter lido o e-mail.</li><li><b>cliente teve que repetir informação:</b> Era o quarto contato sobre o mesmo reembolso.</li><li><b>informação incompleta ou errada:</b> A primeira resposta repetiu o prazo padrão sem consultar o pedido, que já estava atrasado.</li><li><b>demora na resposta:</b> A primeira resposta levou 6 minutos, acima da meta do chat.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Boa noite. Conforme já informado anteriormente, o prazo é de até 10 dias úteis após a coleta. Se o senhor tivesse lido o e-mail, saberia.</div>
+      <div class="depois"><b>Como poderia ser</b>Boa noite! Você tem toda razão em estar chateado: são quatro contatos sem solução, e isso não deveria acontecer. Vou olhar o pedido 47888 agora e só encerro esta conversa com uma resposta concreta. Me confirma o e-mail da compra?</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Acolhe a frustração, assume o problema e confirma a identidade antes de mexer no reembolso.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">07/11 18:00</span>
+           <span class="cli">Cliente:</span> Pela QUARTA vez: meu reembolso do pedido 47888 não caiu. Vocês são uma piada.</p>
+        
+        <p><span class="hora">07/11 18:06</span>
+           <span class="ate">Atendente:</span> Boa noite. Conforme já informado anteriormente, o prazo é de até 10 dias úteis após a coleta. Se o senhor tivesse lido o e-mail, saberia.</p>
+        
+        <p><span class="hora">07/11 18:07</span>
+           <span class="cli">Cliente:</span> A coleta foi há 20 dias!!!</p>
+        
+        <p><span class="hora">07/11 18:09</span>
+           <span class="ate">Atendente:</span> Verifiquei aqui: a coleta foi no dia 17/10 e o reembolso ficou travado por um erro no estorno. Já reprocessei agora e cai em até 2 dias úteis. Protocolo 2026110715.</p>
+        
+        <p><span class="hora">07/11 18:09</span>
+           <span class="cli">Cliente:</span> Só agora vocês veem isso.</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C003</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n3)">46/100</span>
+    <span class="meta">Diego · email</span>
+    <span class="resumo">Resposta acolhedora, mas a cobrança duplicada foi apenas encaminhada, sem prazo nem protocolo.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n4">4</td>
+          <td>
+            Reconhece o incômodo da cobrança em dobro de forma pessoal.<br>
+            <span class="evid">“imagino como é chato ver uma cobrança em dobro na fatura”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não informa prazo nem o que o cliente deve esperar em seguida.<br>
+            <span class="evid">“em breve teremos um retorno”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n2">2</td>
+          <td>
+            Apenas encaminhou o caso, sem dono nem prazo; o cliente provavelmente vai precisar voltar.<br>
+            <span class="evid">“Já encaminhei para o setor financeiro verificar a situação”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n2">2</td>
+          <td>
+            Não confirmou os dados do pedido e não informou protocolo.<br>
+            <span class="evid">“Já encaminhei para o setor financeiro”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n5">5</td>
+          <td>
+            Tom cordial e acolhedor, alinhado à marca.<br>
+            <span class="evid">“Conte com a gente!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n4">4</td>
+          <td>
+            Primeira resposta em 6.5 h (meta do canal email: 4 h).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 6.5 h.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>sem prazo ou próximo passo:</b> Estorno encaminhado sem prazo para o cliente.</li><li><b>problema não resolvido:</b> A cobrança em dobro continua sem solução neste contato.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Já encaminhei para o setor financeiro verificar a situação e em breve teremos um retorno. Conte com a gente!</div>
+      <div class="depois"><b>Como poderia ser</b>Confirmei que o pedido 50122 foi cobrado duas vezes e já pedi ao financeiro o estorno de R$ 189,90 (protocolo 2026110305). O valor volta em até duas faturas, conforme o prazo da operadora do cartão. Se até lá não aparecer, é só responder este e-mail que eu acompanho pessoalmente.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Troca o &#39;em breve&#39; por valor, prazo, protocolo e um responsável pelo caso.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">03/11 08:00</span>
+           <span class="cli">Cliente:</span> Olá, fui cobrado duas vezes no cartão pelo pedido 50122 (R$ 189,90 cada). Preciso que estornem uma das cobranças. Att, Marcos</p>
+        
+        <p><span class="hora">03/11 14:30</span>
+           <span class="ate">Atendente:</span> Olá, Marcos! Sinto muito por esse transtorno, imagino como é chato ver uma cobrança em dobro na fatura. Já encaminhei para o setor financeiro verificar a situação e em breve teremos um retorno. Conte com a gente!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C009</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n4)">73/100</span>
+    <span class="meta">Caio · chat</span>
+    <span class="resumo">Consulta de rastreio rápida e correta, com procedimento seguido. Falta calor humano nas mensagens.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n2">2</td>
+          <td>
+            Correto, mas sem cumprimento nem nenhuma personalização.<br>
+            <span class="evid">“Me confirma o e-mail do pedido?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n4">4</td>
+          <td>
+            Informa status, horário e código de rastreio de forma objetiva.<br>
+            <span class="evid">“Chega hoje até as 20h. Código de rastreio: MB54120BR.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            A dúvida foi respondida por completo e o cliente encerrou satisfeito.<br>
+            <span class="evid">“Está em rota de entrega.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n4">4</td>
+          <td>
+            Confirmou a identidade antes de consultar; não informou protocolo.<br>
+            <span class="evid">“Me confirma o e-mail do pedido?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n3">3</td>
+          <td>
+            Neutro e correto, mas robótico.<br>
+            <span class="evid">“Está em rota de entrega.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 0.8 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 0.8 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    <p class="sub">Nenhum.</p>
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Me confirma o e-mail do pedido?</div>
+      <div class="depois"><b>Como poderia ser</b>Oi! Já vou ver para você. Me confirma o e-mail do pedido 54120, por favor?</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Mesmo procedimento, com um cumprimento que deixa a conversa mais humana.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">06/11 16:00</span>
+           <span class="cli">Cliente:</span> cadê meu pedido 54120?</p>
+        
+        <p><span class="hora">06/11 16:00</span>
+           <span class="ate">Atendente:</span> Me confirma o e-mail do pedido?</p>
+        
+        <p><span class="hora">06/11 16:01</span>
+           <span class="cli">Cliente:</span> lucas.exemplo@email.com</p>
+        
+        <p><span class="hora">06/11 16:02</span>
+           <span class="ate">Atendente:</span> Está em rota de entrega. Chega hoje até as 20h. Código de rastreio: MB54120BR.</p>
+        
+        <p><span class="hora">06/11 16:02</span>
+           <span class="cli">Cliente:</span> beleza</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C004</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n4)">80/100</span>
+    <span class="meta">Elisa · chat</span>
+    <span class="resumo">Dúvida de cupom resolvida com alternativa proativa. Ponto de atenção: primeira resposta acima da meta.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n3">3</td>
+          <td>
+            Cordial e pede desculpas pela demora, mas sem personalizar.<br>
+            <span class="evid">“Desculpe a demora.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n5">5</td>
+          <td>
+            Explica a regra do cupom de forma direta e confirma o valor final.<br>
+            <span class="evid">“O cupom BRISA10 vale para compras acima de R$ 150.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            Encontrou uma alternativa e aplicou o desconto na hora.<br>
+            <span class="evid">“Prontinho, apliquei: o total foi para R$ 132,05.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n4">4</td>
+          <td>
+            Dúvida sem pedido, então a confirmação de identidade não se aplica; pediu autorização antes de mexer no carrinho, mas não registrou protocolo.<br>
+            <span class="evid">“Quer que eu confira se ele aplica no seu carrinho?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n4">4</td>
+          <td>
+            Tom positivo e proativo ao apresentar a alternativa.<br>
+            <span class="evid">“Mas tenho uma alternativa”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n3">3</td>
+          <td>
+            Primeira resposta em 4.5 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 4.5 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>demora na resposta:</b> A primeira resposta levou 4,5 minutos, acima da meta do chat.</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Olá! Desculpe a demora. O cupom BRISA10 vale para compras acima de R$ 150. Seu carrinho está em quanto?</div>
+      <div class="depois"><b>Como poderia ser</b>Olá! Desculpe a demora, já estou com você. O BRISA10 vale para compras a partir de R$ 150. Se o seu carrinho estiver abaixo disso, tenho outro cupom que funciona sem valor mínimo. Quer que eu confira para você?</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Já traz a solução junto com a regra, economizando uma troca de mensagens.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">04/11 11:00</span>
+           <span class="cli">Cliente:</span> O cupom BRISA10 não funciona no carrinho</p>
+        
+        <p><span class="hora">04/11 11:04</span>
+           <span class="ate">Atendente:</span> Olá! Desculpe a demora. O cupom BRISA10 vale para compras acima de R$ 150. Seu carrinho está em quanto?</p>
+        
+        <p><span class="hora">04/11 11:05</span>
+           <span class="cli">Cliente:</span> 139</p>
+        
+        <p><span class="hora">04/11 11:06</span>
+           <span class="ate">Atendente:</span> Entendi. Neste caso ele não aplica mesmo. Mas tenho uma alternativa: o cupom BEMVINDA5 dá 5% sem valor mínimo e vale até domingo. Quer que eu confira se ele aplica no seu carrinho?</p>
+        
+        <p><span class="hora">04/11 11:06</span>
+           <span class="cli">Cliente:</span> Pode ser</p>
+        
+        <p><span class="hora">04/11 11:07</span>
+           <span class="ate">Atendente:</span> Prontinho, apliquei: o total foi para R$ 132,05. É só finalizar o pagamento. Posso ajudar em mais algo?</p>
+        
+        <p><span class="hora">04/11 11:08</span>
+           <span class="cli">Cliente:</span> Não, valeu!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C012</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n5)">96/100</span>
+    <span class="meta">Bruna · chat</span>
+    <span class="resumo">Dúvida de tamanho respondida com precisão e segurança para a cliente comprar. Único ponto: tempo de primeira resposta num dia de fila cheia.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n5">5</td>
+          <td>
+            Reconhece a espera e antecipa a insegurança da cliente sobre errar o tamanho.<br>
+            <span class="evid">“E se não servir, a primeira troca é grátis.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n5">5</td>
+          <td>
+            Recomendação direta, com o motivo e onde conferir as medidas.<br>
+            <span class="evid">“para quem usa 40 a gente costuma indicar o 42”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            A cliente decidiu a compra na mesma conversa.<br>
+            <span class="evid">“Perfeito, vou de 42 então!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n5">5</td>
+          <td>
+            Dúvida de pré-venda: nenhuma etapa obrigatória se aplica, e indicou a tabela oficial de medidas.<br>
+            <span class="evid">“Na página do produto tem a tabela com as medidas em centímetros”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n5">5</td>
+          <td>
+            Leve, cordial e alinhado à marca.<br>
+            <span class="evid">“Ótima escolha! Qualquer dúvida, estou aqui.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n3">3</td>
+          <td>
+            Primeira resposta em 5 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 5 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>demora na resposta:</b> A primeira resposta levou 5 minutos, acima da meta de 2 minutos do chat (fila cheia).</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Ótima escolha! Qualquer dúvida, estou aqui.</div>
+      <div class="depois"><b>Como poderia ser</b>Ótima escolha! Se quiser, te mando o link do Brisa Midi já no 42 para finalizar mais rápido. Qualquer dúvida, estou aqui.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">A conversa já é nota 5; o ajuste reduz um passo até a compra.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">07/11 10:00</span>
+           <span class="cli">Cliente:</span> Oi! O vestido Brisa Midi veste como? Uso 40 normalmente.</p>
+        
+        <p><span class="hora">07/11 10:05</span>
+           <span class="ate">Atendente:</span> Oi! Desculpa a espera, a fila está cheia hoje. O Brisa Midi tem modelagem justa na cintura, então para quem usa 40 a gente costuma indicar o 42. Na página do produto tem a tabela com as medidas em centímetros, se quiser conferir. E se não servir, a primeira troca é grátis.</p>
+        
+        <p><span class="hora">07/11 10:06</span>
+           <span class="cli">Cliente:</span> Perfeito, vou de 42 então!</p>
+        
+        <p><span class="hora">07/11 10:06</span>
+           <span class="ate">Atendente:</span> Ótima escolha! Qualquer dúvida, estou aqui.</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C001</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n5)">100/100</span>
+    <span class="meta">Bruna · chat</span>
+    <span class="resumo">Atraso de entrega resolvido com prioridade na transportadora, prazo claro e protocolo. Atendimento exemplar, com empatia personalizada.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n5">5</td>
+          <td>
+            Usa o nome da cliente e conecta a preocupação ao casamento, mostrando que entendeu o impacto real do atraso.<br>
+            <span class="evid">“Entendo a preocupação, ainda mais com o casamento chegando.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n5">5</td>
+          <td>
+            Explica a causa, o que foi feito, o prazo exato e o que acontece se o prazo falhar.<br>
+            <span class="evid">“ele sai hoje, com entrega garantida até quinta-feira (06/11)”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            Abriu prioridade com a transportadora e a cliente confirmou que o prazo resolve o problema.<br>
+            <span class="evid">“Ufa, chega antes do sábado então. Obrigada!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n5">5</td>
+          <td>
+            Confirmou o e-mail antes de consultar o pedido e informou o protocolo.<br>
+            <span class="evid">“pode me confirmar o e-mail do pedido 48213?”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n5">5</td>
+          <td>
+            Cordial e próxima, fechando a conversa de forma pessoal.<br>
+            <span class="evid">“Boa festa no sábado!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 0.9 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 0.9 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    <p class="sub">Nenhum.</p>
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Chega sim! Qualquer coisa é só responder por aqui. Boa festa no sábado!</div>
+      <div class="depois"><b>Como poderia ser</b>Chega sim! Amanhã cedo te mando aqui o código de rastreio atualizado para você acompanhar. Qualquer coisa é só responder por aqui. Boa festa no sábado!</div>
+    </div>
+    <p class="sub" style="margin-top:6px">A conversa já é nota 5; o ajuste só antecipa a próxima dúvida da cliente (acompanhar a entrega).</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">03/11 09:00</span>
+           <span class="cli">Cliente:</span> Oi, meu pedido 48213 era pra chegar ontem e nada. Comprei um vestido pra um casamento no sábado, tô preocupada.</p>
+        
+        <p><span class="hora">03/11 09:01</span>
+           <span class="ate">Atendente:</span> Oi, Juliana! Entendo a preocupação, ainda mais com o casamento chegando. Para eu consultar, pode me confirmar o e-mail do pedido 48213?</p>
+        
+        <p><span class="hora">03/11 09:01</span>
+           <span class="cli">Cliente:</span> juliana.exemplo@email.com</p>
+        
+        <p><span class="hora">03/11 09:02</span>
+           <span class="ate">Atendente:</span> Obrigada! Já localizei. O pacote ficou retido no centro de distribuição por um erro de rota. Acabei de abrir uma prioridade com a transportadora e ele sai hoje, com entrega garantida até quinta-feira (06/11). Seu protocolo é 2026110301. Se não chegar até quinta, eu mesma te chamo aqui.</p>
+        
+        <p><span class="hora">03/11 09:03</span>
+           <span class="cli">Cliente:</span> Ufa, chega antes do sábado então. Obrigada!</p>
+        
+        <p><span class="hora">03/11 09:03</span>
+           <span class="ate">Atendente:</span> Chega sim! Qualquer coisa é só responder por aqui. Boa festa no sábado!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C005</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n5)">100/100</span>
+    <span class="meta">Bruna · chat</span>
+    <span class="resumo">Produto com defeito resolvido no primeiro contato, seguindo a política de trocas completa. Referência de boas práticas.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n5">5</td>
+          <td>
+            Reconhece a frustração e assume a resolução junto com a cliente.<br>
+            <span class="evid">“Poxa, que chato receber assim, ainda mais esperando pela peça.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n5">5</td>
+          <td>
+            Diz o que acontece, quando e o que a cliente precisa fazer.<br>
+            <span class="evid">“A coleta da blusa com defeito será no mesmo dia da entrega, é só deixá-la separada.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            Troca concluída no primeiro contato, com prazo de entrega e coleta.<br>
+            <span class="evid">“Feito! A peça nova sai amanhã e chega em até 3 dias úteis.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n5">5</td>
+          <td>
+            Confirmou o e-mail, ofereceu as três opções da política e informou o protocolo.<br>
+            <span class="evid">“você pode escolher: 1) troca por uma peça nova igual, 2) vale-compra no valor de R$ 89,90 ou 3) reembolso”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n5">5</td>
+          <td>
+            Humano e cordial do início ao fim.<br>
+            <span class="evid">“Obrigada pela paciência, Carla!”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 1.2 min (meta do canal chat: 2 min).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 1.2 min.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    <p class="sub">Nenhum.</p>
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Feito! A peça nova sai amanhã e chega em até 3 dias úteis.</div>
+      <div class="depois"><b>Como poderia ser</b>Feito! A peça nova sai amanhã e chega em até 3 dias úteis. Assim que ela for postada, te mando o código de rastreio por e-mail.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">A conversa já é nota 5; o ajuste dá à cliente um jeito de acompanhar a entrega sem precisar perguntar.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">04/11 15:20</span>
+           <span class="cli">Cliente:</span> Recebi a blusa do pedido 52340 com um rasgo na costura. Que decepção.</p>
+        
+        <p><span class="hora">04/11 15:21</span>
+           <span class="ate">Atendente:</span> Poxa, que chato receber assim, ainda mais esperando pela peça. Vou resolver isso com você. Me confirma o e-mail cadastrado no pedido 52340?</p>
+        
+        <p><span class="hora">04/11 15:21</span>
+           <span class="cli">Cliente:</span> carla.exemplo@email.com</p>
+        
+        <p><span class="hora">04/11 15:23</span>
+           <span class="ate">Atendente:</span> Confirmado, Carla. Pela nossa política você pode escolher: 1) troca por uma peça nova igual, 2) vale-compra no valor de R$ 89,90 ou 3) reembolso. Em qualquer opção a coleta da peça com defeito é grátis. O que prefere?</p>
+        
+        <p><span class="hora">04/11 15:24</span>
+           <span class="cli">Cliente:</span> Troca, por favor.</p>
+        
+        <p><span class="hora">04/11 15:25</span>
+           <span class="ate">Atendente:</span> Feito! A peça nova sai amanhã e chega em até 3 dias úteis. A coleta da blusa com defeito será no mesmo dia da entrega, é só deixá-la separada. Protocolo: 2026110412. Obrigada pela paciência, Carla!</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="conversa">
+  <summary>
+    <span class="id">C008</span>
+    <span class="pilula" style="padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tinta-celula);background:var(--n5)">100/100</span>
+    <span class="meta">Elisa · email</span>
+    <span class="resumo">Troca por envio errado conduzida com empatia, procedimento completo e prazo claro. Exemplo de e-mail bem estruturado.</span>
+    
+    
+  </summary>
+  <div class="corpo">
+    <table class="aval">
+      <thead><tr><th>Critério</th><th>Nota</th><th>Justificativa e evidência</th></tr></thead>
+      <tbody>
+      
+        <tr>
+          <td>Empatia</td>
+          <td class="nota n5">5</td>
+          <td>
+            Pede desculpas e nomeia o sentimento da cliente de forma específica.<br>
+            <span class="evid">“sei que é frustrante esperar por uma peça e receber outra”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Clareza</td>
+          <td class="nota n5">5</td>
+          <td>
+            E-mail bem estruturado: tamanho, estoque, prazo de entrega e coleta.<br>
+            <span class="evid">“sai amanhã, com entrega em até 4 dias úteis”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Resolução no 1º contato</td>
+          <td class="nota n5">5</td>
+          <td>
+            Troca concluída com entrega e coleta combinadas em uma única visita.<br>
+            <span class="evid">“A transportadora retira a verde na mesma entrega.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Cumprimento de procedimento</td>
+          <td class="nota n5">5</td>
+          <td>
+            Pediu confirmação do e-mail antes de agir, ofereceu as opções da política e informou protocolo.<br>
+            <span class="evid">“por favor me confirme o e-mail usado na compra respondendo esta mensagem”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tom e cordialidade</td>
+          <td class="nota n5">5</td>
+          <td>
+            Cordial, humano e profissional.<br>
+            <span class="evid">“Obrigada, Patrícia! Confirmado.”</span>
+            <span class="selo ok">✓ evidência encontrada na conversa</span>
+            
+          </td>
+        </tr>
+      
+        <tr>
+          <td>Tempo de resposta</td>
+          <td class="nota n5">5</td>
+          <td>
+            Primeira resposta em 2.2 h (meta do canal email: 4 h).<br>
+            <span class="evid">“Calculado pelos horários das mensagens: 2.2 h.”</span>
+            <span class="selo ok">· métrica calculada</span>
+            
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+
+    <h4>Pontos de atrito</h4>
+    
+    <ul class="atritos"><li><b>outro:</b> Erro de separação no estoque enviou a cor errada (causa fora do atendimento).</li></ul>
+    
+
+    <h4>Resposta sugerida</h4>
+    <div class="antes-depois">
+      <div class="antes"><b>Como foi</b>Assim que confirmar, você pode escolher entre: receber a saia azul (se tiver no estoque do seu tamanho), um vale-compra ou o reembolso.</div>
+      <div class="depois"><b>Como poderia ser</b>Já conferi: a saia azul no seu tamanho está em estoque. Assim que você confirmar o e-mail, posso enviá-la ou, se preferir, gerar um vale-compra ou o reembolso.</div>
+    </div>
+    <p class="sub" style="margin-top:6px">Checar o estoque antes evita uma rodada extra de e-mail.</p>
+
+    <details>
+      <summary class="meta" style="cursor:pointer">Ver transcrição</summary>
+      <div class="transcricao">
+        
+        <p><span class="hora">05/11 10:00</span>
+           <span class="cli">Cliente:</span> Olá, pedi uma saia azul (pedido 51555) e veio verde. Como faço? Patrícia</p>
+        
+        <p><span class="hora">05/11 12:10</span>
+           <span class="ate">Atendente:</span> Olá, Patrícia! Peço desculpas pelo engano no seu pedido 51555, sei que é frustrante esperar por uma peça e receber outra. Para seguir com a troca, por favor me confirme o e-mail usado na compra respondendo esta mensagem. Assim que confirmar, você pode escolher entre: receber a saia azul (se tiver no estoque do seu tamanho), um vale-compra ou o reembolso. A coleta da saia verde é por nossa conta.</p>
+        
+        <p><span class="hora">05/11 12:40</span>
+           <span class="cli">Cliente:</span> Confirmo, é patricia.exemplo@email.com. Quero a azul.</p>
+        
+        <p><span class="hora">05/11 13:05</span>
+           <span class="ate">Atendente:</span> Obrigada, Patrícia! Confirmado. A saia azul no tamanho M está em estoque e sai amanhã, com entrega em até 4 dias úteis. A transportadora retira a verde na mesma entrega. Seu protocolo é 2026110508.</p>
+        
+      </div>
+    </details>
+  </div>
+</details>
+
+
+
+
+<footer>
+  Gerado pelo Lupa CX. As notas da IA são um apoio à monitoria de qualidade, não substituem a revisão humana:
+  use o selo de evidência para priorizar o que revisar. Dados de demonstração 100% fictícios.
+</footer>
+</div>
+</body>
+</html>
